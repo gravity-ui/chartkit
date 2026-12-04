@@ -1,5 +1,17 @@
 # Changelog
 
+## [8.16.0](https://github.com/gravity-ui/chartkit/compare/v8.15.0...v8.16.0) (2026-12-04)
+
+
+### Features
+
+* **deps:** Update `@gravity-ui/charts` `1.74.0` -&gt; `1.75.0` ([#986](https://github.com/gravity-ui/chartkit/issues/986)) ([e7b1aad](https://github.com/gravity-ui/chartkit/commit/e7b1aad8850acf1a9fc3a8552bb4946a9a87cbe5))
+
+
+### Bug Fixes
+
+* **indicator:** reduce spacing below the primary value ([#984](https://github.com/gravity-ui/chartkit/issues/984)) ([2750cb1](https://github.com/gravity-ui/chartkit/commit/2750cb1248ad7d640c00c909f30575bd21e9f0c9))
+
 ## [8.15.0](https://github.com/gravity-ui/chartkit/compare/v8.14.1...v8.15.0) (2026-12-01)
 
 
