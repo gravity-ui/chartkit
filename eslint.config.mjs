@@ -85,7 +85,6 @@ export default [
             'build/',
             'node_modules/',
             'storybook-static/',
-            'src/i18n/keysets/',
             'test-utils/',
             'tests/',
             'jest.config.js',
