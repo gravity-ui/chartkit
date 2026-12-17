@@ -1,8 +1,10 @@
-import type {RawSerieData, YagrChartOptions} from '@gravity-ui/yagr';
+import type {RawSerieData, SupportedLocales, YagrChartOptions} from '@gravity-ui/yagr';
 import {expectTypeOf} from 'vitest';
 
 import {getUplotTimezoneAligner, prepareSeries, shapeYagrConfig} from '../renderer/utils';
 import type {MinimalValidConfig, YagrGraph, YagrWidgetData} from '../types';
+
+import {getEnglishTooltipTexts} from './helpers';
 
 const DATA: YagrWidgetData['data'] = {
     timeline: [1],
@@ -45,8 +47,65 @@ describe('plugins/yagr/utils', () => {
                 series: prepareSeries(DATA.graphs),
                 libraryConfig: {chart},
                 theme: 'dark',
+                tooltipTexts: getEnglishTooltipTexts(),
+                locale: 'en',
             });
             expect(config.chart).toEqual(expected);
+        });
+
+        test.each<[Partial<MinimalValidConfig['chart']>, SupportedLocales, unknown]>([
+            [{}, 'ru', 'ru'],
+            [{appearance: {theme: 'light'}}, 'ru', 'ru'],
+            [{appearance: {locale: 'en'}}, 'ru', 'en'],
+            [{appearance: {locale: {'hide-all': 'Hide'}}}, 'ru', {'hide-all': 'Hide'}],
+        ])(
+            'the locale of the chart language is the default (chart: %j, locale: %s)',
+            (chart, locale, expected) => {
+                const config = shapeYagrConfig({
+                    data: DATA,
+                    series: prepareSeries(DATA.graphs),
+                    libraryConfig: {chart},
+                    theme: 'dark',
+                    tooltipTexts: getEnglishTooltipTexts(),
+                    locale,
+                });
+
+                expect(config.chart?.appearance?.locale).toEqual(expected);
+            },
+        );
+    });
+
+    describe('shapeYagrConfig > check tooltip property', () => {
+        function shapeConfig(
+            libraryConfig: YagrWidgetData['libraryConfig'],
+            tooltipTexts = getEnglishTooltipTexts(),
+        ) {
+            return shapeYagrConfig({
+                data: DATA,
+                series: prepareSeries(DATA.graphs),
+                libraryConfig,
+                theme: 'light',
+                tooltipTexts,
+                locale: 'en',
+            });
+        }
+
+        test('every config gets a renderer with its texts, the config of the app stays as is', () => {
+            const libraryConfig = {tooltip: {show: true}};
+
+            const enConfig = shapeConfig(libraryConfig);
+            const ruConfig = shapeConfig(libraryConfig, {sum: 'Сумма', rest: 'Остальные'});
+
+            expect(libraryConfig).toEqual({tooltip: {show: true}});
+            expect(enConfig.tooltip?.render).toEqual(expect.any(Function));
+            expect(ruConfig.tooltip?.render).toEqual(expect.any(Function));
+            expect(ruConfig.tooltip?.render).not.toBe(enConfig.tooltip?.render);
+        });
+
+        test('keeps the renderer of the app', () => {
+            const render = vi.fn(() => '');
+
+            expect(shapeConfig({tooltip: {show: true, render}}).tooltip?.render).toBe(render);
         });
     });
 
@@ -149,6 +208,8 @@ describe('plugins/yagr/utils', () => {
                 series: prepareSeries(DATA.graphs),
                 libraryConfig,
                 theme: 'light',
+                tooltipTexts: getEnglishTooltipTexts(),
+                locale: 'en',
             });
 
             expect(config.plugins?.custom).toBe(plugin);

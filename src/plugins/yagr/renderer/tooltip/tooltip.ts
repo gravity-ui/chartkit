@@ -1,6 +1,6 @@
 /* eslint complexity: 0 */
 
-import {i18n} from '../../../../i18n';
+import type {YagrTooltipTexts} from '../../i18n/texts';
 
 import {escapeHTML} from './helpers/escapeHTML';
 import type {RowRenderingConfig, TooltipData, TooltipExtraData, TooltipLine} from './types';
@@ -195,7 +195,11 @@ const renderRow = (
         }`;
 };
 
-export const formatTooltip = (data: TooltipData, tooltip: TooltipExtraData) => {
+export const formatTooltip = (
+    data: TooltipData,
+    tooltip: TooltipExtraData,
+    texts: YagrTooltipTexts,
+) => {
     const {splitTooltip, activeRowAlwaysFirstInTooltip} = data;
     const selectedLineIndex = data.lines.findIndex(({selectedSeries}) => selectedSeries);
     const selectedLine = data.lines[selectedLineIndex];
@@ -315,9 +319,7 @@ export const formatTooltip = (data: TooltipData, tooltip: TooltipExtraData) => {
                                             <td colspan="${
                                                 cellsRenderers.length - 1
                                             }" class="_hidden-rows-number">
-                                                ${i18n('common', 'tooltip-rest')} ${
-                                                    data.hiddenRowsNumber
-                                                }
+                                                ${texts.rest} ${data.hiddenRowsNumber}
                                             </td>
                                             <td class="_hidden-rows-value">${
                                                 data.hiddenRowsSum
@@ -333,7 +335,7 @@ export const formatTooltip = (data: TooltipData, tooltip: TooltipExtraData) => {
                                         ? `<tr class="_tooltip-rows__summ-tr">
                                             <td class="_tooltip-rows__summ-td" colspan="${
                                                 cellsRenderers.length - 1
-                                            }">${i18n('common', 'tooltip-sum')}</td>
+                                            }">${texts.sum}</td>
                                             <td class="_tooltip-rows__summ-td _tooltip-rows__summ-td-value">
                                                 ${data.sum}
                                             </td>

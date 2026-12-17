@@ -1,11 +1,12 @@
 import {dateTime} from '@gravity-ui/date-utils';
 import {defaults} from '@gravity-ui/yagr';
 
-import {settings} from '../../../libs';
 import {merge} from '../../../utils/merge';
+import type {YagrTooltipTexts} from '../i18n/texts';
 import {YagrDataLabelsPlugin} from '../plugins/YagrDataLabelsPlugin';
 import type {
     MinimalValidConfig,
+    SupportedLocales,
     Yagr,
     YagrChartOptions,
     YagrConfig,
@@ -21,11 +22,20 @@ const GRAPH_ID_PREFIX = 'chartkit-yagr-series';
 const TOOLTIP_HEADER_CLASS_NAME = '_tooltip-header';
 const TOOLTIP_LIST_CLASS_NAME = '_tooltip-list';
 
+type YagrLocale = NonNullable<YagrChartOptions['appearance']>['locale'];
+
 type ShapeYagrConfigArgs = {
     data: YagrWidgetData['data'];
     series: YagrConfig['series'];
     libraryConfig: YagrWidgetData['libraryConfig'];
     theme: YagrTheme;
+    /** Texts of the chartkit tooltip in the language of the chart. */
+    tooltipTexts: YagrTooltipTexts;
+    /**
+     * Locale of the texts of Yagr itself for the language of the chart. A locale set in
+     * `libraryConfig.chart.appearance.locale` wins.
+     */
+    locale: SupportedLocales;
     customTooltip?: boolean;
 };
 
@@ -205,12 +215,33 @@ export function prepareSeries(graphs: YagrGraph[]) {
     });
 }
 
+/**
+ * Gives the number format of the data labels the locale the app has set in
+ * `libraryConfig.chart.appearance.locale`, when it is a string and the format has no `lang`: the
+ * number language does not follow the language of the chart, which the merged locale defaults to.
+ * The labels plugin reads the series of the config on every draw; for a format still without `lang`
+ * it takes the language of the settings.
+ */
+function setDataLabelsLang(series: YagrGraph[], appLocale: YagrLocale): YagrGraph[] {
+    if (typeof appLocale !== 'string') {
+        return series;
+    }
+
+    return series.map((graph) => {
+        const format = graph.dataLabels?.format;
+
+        return format && format.lang === undefined
+            ? {...graph, dataLabels: {...graph.dataLabels, format: {...format, lang: appLocale}}}
+            : graph;
+    });
+}
+
 export const shapeYagrConfig = (args: ShapeYagrConfigArgs): MinimalValidConfig => {
-    const {data, series, libraryConfig, theme} = args;
+    const {data, series, libraryConfig, theme, tooltipTexts, locale} = args;
     const config: MinimalValidConfig = {
         ...libraryConfig,
         timeline: data.timeline,
-        series,
+        series: setDataLabelsLang(series, libraryConfig.chart?.appearance?.locale),
         plugins: {...libraryConfig.plugins, chartKitDataLabels: YagrDataLabelsPlugin},
     };
 
@@ -218,7 +249,7 @@ export const shapeYagrConfig = (args: ShapeYagrConfigArgs): MinimalValidConfig =
 
     const chart: YagrChartOptions = {
         appearance: {
-            locale: settings.get('lang'),
+            locale,
             theme,
         },
     };
@@ -228,8 +259,10 @@ export const shapeYagrConfig = (args: ShapeYagrConfigArgs): MinimalValidConfig =
     config.chart = chart;
 
     if (config.tooltip?.show) {
-        config.tooltip = config.tooltip || {};
-        config.tooltip.render = config.tooltip?.render || getRenderTooltip(data);
+        // A copy: the next config would take a renderer left in the tooltip config of the app for
+        // the app's own one and keep its texts and data.
+        config.tooltip = {...config.tooltip};
+        config.tooltip.render = config.tooltip.render || getRenderTooltip(data, tooltipTexts);
 
         if (!config.tooltip.className) {
             // "className" property prevent default yagr styles adding

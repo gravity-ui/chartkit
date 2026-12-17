@@ -1,18 +1,38 @@
+import {configure} from '@gravity-ui/uikit';
+
+import {renderInLang} from '../../../i18n/__tests__/utils';
+import {settings} from '../../../libs';
+import {useYagrLocale} from '../i18n/locale';
 import {YagrDataLabelsPlugin as createDataLabelsPlugin} from '../plugins/YagrDataLabelsPlugin';
 import {prepareSeries, shapeYagrConfig} from '../renderer/utils';
-import type {Yagr, YagrGraph} from '../types';
+import type {SupportedLocales, Yagr, YagrGraph, YagrWidgetData} from '../types';
+
+import {getEnglishTooltipTexts} from './helpers';
+
+type ConfigOptions = {
+    libraryConfig?: YagrWidgetData['libraryConfig'];
+    /** The locale of the chart language. */
+    locale?: SupportedLocales;
+};
+
+function createConfig(graphs: YagrGraph[], {libraryConfig = {}, locale = 'en'}: ConfigOptions) {
+    return shapeYagrConfig({
+        data: {timeline: [1], graphs},
+        series: prepareSeries(graphs),
+        libraryConfig,
+        theme: 'light',
+        tooltipTexts: getEnglishTooltipTexts(),
+        locale,
+    });
+}
 
 function createChartMock(
     graphs: YagrGraph[] = [
         {id: 'a', data: [], _data: [{value: 20, label: 'Plan'}], dataLabels: {enabled: true}},
     ],
+    configOptions: ConfigOptions = {},
 ) {
-    const config = shapeYagrConfig({
-        data: {timeline: [1], graphs},
-        series: prepareSeries(graphs),
-        libraryConfig: {},
-        theme: 'light',
-    });
+    const config = createConfig(graphs, configOptions);
     const ctx = {
         canvas: {width: 800},
         font: '',
@@ -293,6 +313,89 @@ describe('YagrDataLabelsPlugin', () => {
             ['1', 760, 190],
             ['1', 400, 490],
         ]);
+    });
+
+    describe('number language', () => {
+        const graphs: YagrGraph[] = [
+            {id: 'a', data: [20], dataLabels: {enabled: true, format: {precision: 2}}},
+        ];
+
+        function drawText(configOptions: ConfigOptions, labeledGraphs = graphs) {
+            const {ctx, chart, draw} = createChartMock(labeledGraphs, configOptions);
+            draw();
+
+            return {text: ctx.fillText.mock.calls[0]?.[0], chart};
+        }
+
+        afterEach(() => {
+            settings.set({lang: 'en'});
+            configure({lang: 'en', fallbackLang: 'en'});
+        });
+
+        test('does not follow the language of the chart', () => {
+            const {text, chart} = drawText({locale: renderInLang(useYagrLocale, 'ru')});
+
+            expect(chart.config.chart.appearance?.locale).toBe('ru');
+            expect(text).toBe('20.00');
+        });
+
+        test('follows the locale the app has set', () => {
+            expect(drawText({libraryConfig: {chart: {appearance: {locale: 'ru'}}}}).text).toBe(
+                '20,00',
+            );
+        });
+
+        test('follows the language of the settings without a locale of the app', () => {
+            settings.set({lang: 'ru'});
+
+            expect(drawText({locale: 'en'}).text).toBe('20,00');
+            expect(
+                drawText({libraryConfig: {chart: {appearance: {locale: {'hide-all': 'Hide'}}}}})
+                    .text,
+            ).toBe('20,00');
+        });
+
+        test('prefers the language of the format', () => {
+            const {text} = drawText({libraryConfig: {chart: {appearance: {locale: 'ru'}}}}, [
+                {
+                    id: 'a',
+                    data: [20],
+                    dataLabels: {enabled: true, format: {precision: 2, lang: 'en'}},
+                },
+            ]);
+
+            expect(text).toBe('20.00');
+        });
+
+        test('follows a locale of the app changed by a config update', () => {
+            // Yagr keeps the hooks of the first config, and the plugin reads the series on every draw.
+            const {ctx, chart, draw} = createChartMock(graphs, {
+                libraryConfig: {chart: {appearance: {locale: 'ru'}}},
+            });
+            draw();
+            chart.config.series = createConfig(graphs, {
+                libraryConfig: {chart: {appearance: {locale: 'en'}}},
+            }).series;
+            draw();
+
+            expect(ctx.fillText.mock.calls.map(([text]) => text)).toEqual(['20,00', '20.00']);
+        });
+
+        test('does not change the prepared series', () => {
+            const series = prepareSeries(graphs);
+            const config = shapeYagrConfig({
+                data: {timeline: [1], graphs},
+                series,
+                libraryConfig: {chart: {appearance: {locale: 'ru'}}},
+                theme: 'light',
+                tooltipTexts: getEnglishTooltipTexts(),
+                locale: 'en',
+            });
+
+            expect(series[0].dataLabels?.format?.lang).toBeUndefined();
+            expect(graphs[0].dataLabels?.format?.lang).toBeUndefined();
+            expect((config.series[0] as YagrGraph).dataLabels?.format?.lang).toBe('ru');
+        });
     });
 
     test('centers labels wider than the plot', () => {
