@@ -8,7 +8,6 @@ import isNumber from 'es-toolkit/compat/isNumber';
 import pick from 'es-toolkit/compat/pick';
 import Highcharts from 'highcharts';
 
-import {i18n} from '../../../../../i18n';
 import {block} from '../../../../../utils/cn';
 import {merge, mergeWith} from '../../../../../utils/merge';
 import {throttle} from '../../../../../utils/throttle';
@@ -463,16 +462,16 @@ function validateCellManipulationConfig(tooltipOptions, property, item) {
     const values = Object.values(tooltipOptions[property]);
     const keys = Object.keys(tooltipOptions[property]);
 
-    let errorMessage = `${i18n('chartkit', 'error-incorrect-key-value-intro')} "${property}"`;
+    let errorMessage = `Incorrect notation of an object passed to "${property}"`;
     let isIncorrectFormat = false;
 
     if (keys.some(isNaN)) {
-        errorMessage += i18n('chartkit', 'error-incorrect-key');
+        errorMessage += ', object keys must be convertible to integer';
         isIncorrectFormat = true;
     }
 
     if (values.some((value) => typeof value !== 'string' && typeof value !== 'function')) {
-        errorMessage += i18n('chartkit', 'error-incorrect-value');
+        errorMessage += ', object values must be a string or a function which returns a string';
         isIncorrectFormat = true;
     }
 
