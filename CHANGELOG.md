@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.17.0](https://github.com/gravity-ui/chartkit/compare/v8.16.0...v8.17.0) (2026-12-17)
+
+
+### Features
+
+* **deps:** Update `@gravity-ui/charts` `1.75.0` -&gt; `1.76.0` ([#987](https://github.com/gravity-ui/chartkit/issues/987)) ([3c77782](https://github.com/gravity-ui/chartkit/commit/3c77782faae8dbba526ada896bbcb323444a821b))
+
 ## [8.16.0](https://github.com/gravity-ui/chartkit/compare/v8.15.0...v8.16.0) (2026-12-04)
 
 
