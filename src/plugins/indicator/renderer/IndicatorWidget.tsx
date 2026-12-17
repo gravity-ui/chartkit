@@ -3,8 +3,8 @@ import React from 'react';
 import isEmpty from 'es-toolkit/compat/isEmpty';
 
 import {CHARTKIT_SCROLLABLE_NODE_CLASSNAME} from '../../../constants';
-import {i18n} from '../../../i18n';
-import {CHARTKIT_ERROR_CODE, ChartKitError} from '../../../libs';
+import {createChartKitError} from '../../../i18n/errors';
+import {CHARTKIT_ERROR_CODE} from '../../../libs';
 import type {ChartKitProps, ChartKitWidgetRef} from '../../../types';
 import {getChartPerformanceDuration, getRandomCKId, markChartPerformance} from '../../../utils';
 import {block} from '../../../utils/cn';
@@ -27,10 +27,7 @@ export const IndicatorWidget = React.forwardRef<
 
     const normalizedData = React.useMemo(() => {
         if (isEmpty(config.data)) {
-            throw new ChartKitError({
-                code: CHARTKIT_ERROR_CODE.NO_DATA,
-                message: i18n('error', 'label_no-data'),
-            });
+            throw createChartKitError(CHARTKIT_ERROR_CODE.NO_DATA, 'label_no-data');
         }
 
         return normalizeIndicatorData(config).data ?? [];

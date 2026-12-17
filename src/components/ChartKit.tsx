@@ -1,7 +1,7 @@
 import React from 'react';
 
-import {i18n} from '../i18n';
-import {CHARTKIT_ERROR_CODE, ChartKitError, settings} from '../libs';
+import {createChartKitError} from '../i18n/errors';
+import {CHARTKIT_ERROR_CODE, settings} from '../libs';
 import type {ChartKitProps, ChartKitRef, ChartKitType, ChartKitWidgetRef} from '../types';
 import {getRandomCKId, typedMemo} from '../utils';
 import {cn} from '../utils/cn';
@@ -29,9 +29,8 @@ const ChartKitComponent = <T extends ChartKitType>(props: ChartKitComponentProps
     const plugin = plugins.find((iteratedPlugin) => iteratedPlugin.type === type);
 
     if (!plugin) {
-        throw new ChartKitError({
-            code: CHARTKIT_ERROR_CODE.UNKNOWN_PLUGIN,
-            message: i18n('error', 'label_unknown-plugin', {type}),
+        throw createChartKitError(CHARTKIT_ERROR_CODE.UNKNOWN_PLUGIN, 'label_unknown-plugin', {
+            type,
         });
     }
 
