@@ -104,7 +104,8 @@
   },
   "sideEffects": [
     "*.css",
-    "*.scss"
+    "*.scss",
+    "**/plugins/*/i18n/index.*"
   ],
   "dependencies": {
     "@bem-react/classname": "^1.6.0",
