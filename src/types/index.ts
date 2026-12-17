@@ -6,6 +6,7 @@ import type {IndicatorWidgetConfig} from '../plugins/indicator/types';
 import type {ChartKitWidget} from './widget';
 
 export type {ChartKitHolidays} from './misc';
+export type {ChartKitKeysets, ChartKitPartialKeysets} from './i18n';
 
 export type ChartKitLang = 'ru' | 'en';
 
