@@ -18,6 +18,8 @@ import {HighchartsPlugin} from '../index';
 import {data as lineMock} from '../mocks/line';
 import {prepareConfig} from '../renderer/helpers/config/config';
 
+import {getEnglishTexts} from './utils';
+
 settings.set({lang: 'en'});
 
 const CUSTOM_TOOLTIP = 'CUSTOM-TOOLTIP-OVERRIDE';
@@ -39,10 +41,20 @@ describe('highcharts custom tooltip formatter override', () => {
             tooltip: {formatter: () => CUSTOM_TOOLTIP},
         };
 
-        const first = prepareConfig(lineMock.data, {highcharts: libraryConfig}) as ReturnType<
-            typeof prepareConfig
-        > & {tooltip: {formatter: (tooltip: unknown) => string}};
-        const second = prepareConfig(lineMock.data, {highcharts: libraryConfig}) as typeof first;
+        const tooltipTexts = getEnglishTexts().tooltip;
+
+        const first = prepareConfig(
+            lineMock.data,
+            {highcharts: libraryConfig},
+            tooltipTexts,
+        ) as ReturnType<typeof prepareConfig> & {
+            tooltip: {formatter: (tooltip: unknown) => string};
+        };
+        const second = prepareConfig(
+            lineMock.data,
+            {highcharts: libraryConfig},
+            tooltipTexts,
+        ) as typeof first;
 
         expect(callTooltipFormatter(first)).toContain(CUSTOM_TOOLTIP);
         // Regression: the second build with the SAME object used to fall back to the default tooltip.

@@ -2,6 +2,7 @@ import React from 'react';
 
 import {i18n as errorsI18n, translateChartKitError} from '../../../i18n/errors';
 import type {ChartKitOnError, ChartKitProps, ChartKitWidgetRef} from '../../../types';
+import {useHighchartsTexts} from '../i18n/texts';
 
 import {HighchartsComponent} from './components/HighchartsComponent';
 
@@ -11,6 +12,8 @@ export const HighchartsWidget = React.forwardRef<
 >(function HighchartsWidgetInner(props, ref) {
     const {onError} = props;
     const {t} = errorsI18n.useTranslation();
+    // Resolved during render: a `t` kept for later calls would bring back a stale language.
+    const texts = useHighchartsTexts();
 
     // With `hoistConfigError: false` a config error reaches `onError` without the error boundary,
     // so it is translated here. `HighchartsComponent` rebuilds the chart on every render, so the
@@ -25,6 +28,7 @@ export const HighchartsWidget = React.forwardRef<
             ref={ref as React.LegacyRef<HighchartsComponent>}
             {...props}
             onError={onError ? handleError : undefined}
+            texts={texts}
         />
     );
 });

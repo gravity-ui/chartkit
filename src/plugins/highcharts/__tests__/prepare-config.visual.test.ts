@@ -11,6 +11,8 @@ import {settings} from '../../../libs';
 import {data as lineMock} from '../mocks/line';
 import {prepareConfig} from '../renderer/helpers/config/config';
 
+import {getEnglishTexts} from './utils';
+
 settings.set({lang: 'en'});
 
 type PreparedConfig = {
@@ -25,7 +27,11 @@ type PreparedConfig = {
 };
 
 function build(highcharts: Record<string, unknown>) {
-    return prepareConfig(lineMock.data, {highcharts}) as unknown as PreparedConfig;
+    return prepareConfig(
+        lineMock.data,
+        {highcharts},
+        getEnglishTexts().tooltip,
+    ) as unknown as PreparedConfig;
 }
 
 describe('highcharts prepareConfig merges user options as lodash did', () => {

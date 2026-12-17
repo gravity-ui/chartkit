@@ -3,7 +3,6 @@
 import get from 'es-toolkit/compat/get';
 import Highcharts from 'highcharts';
 
-import {i18n} from '../../../../../i18n';
 import {
     getTooltipPositioner,
     handleScroll,
@@ -134,55 +133,21 @@ Highcharts.setOptions({
     },
 });
 
-function initHighchartsLangOptions() {
-    Highcharts.setOptions({
-        lang: {
-            resetZoom: '⟲',
-            resetZoomTitle: i18n('highcharts', 'reset-zoom-title'),
-            months: [
-                i18n('highcharts', 'January'),
-                i18n('highcharts', 'February'),
-                i18n('highcharts', 'March'),
-                i18n('highcharts', 'April'),
-                i18n('highcharts', 'May'),
-                i18n('highcharts', 'June'),
-                i18n('highcharts', 'July'),
-                i18n('highcharts', 'August'),
-                i18n('highcharts', 'September'),
-                i18n('highcharts', 'October'),
-                i18n('highcharts', 'November'),
-                i18n('highcharts', 'December'),
-            ],
-            shortMonths: [
-                i18n('highcharts', 'Jan'),
-                i18n('highcharts', 'Feb'),
-                i18n('highcharts', 'Mar'),
-                i18n('highcharts', 'Apr'),
-                i18n('highcharts', 'May'),
-                i18n('highcharts', 'Jun'),
-                i18n('highcharts', 'Jul'),
-                i18n('highcharts', 'Aug'),
-                i18n('highcharts', 'Sep'),
-                i18n('highcharts', 'Oct'),
-                i18n('highcharts', 'Nov'),
-                i18n('highcharts', 'Dec'),
-            ],
-            weekdays: [
-                i18n('highcharts', 'Sun'),
-                i18n('highcharts', 'Mon'),
-                i18n('highcharts', 'Tue'),
-                i18n('highcharts', 'Wed'),
-                i18n('highcharts', 'Thu'),
-                i18n('highcharts', 'Fri'),
-                i18n('highcharts', 'Sat'),
-            ],
+// The serialized `lang` options applied last: Highcharts keeps them in its global options.
+let appliedLangOptions;
 
-            decimalPoint: i18n('highcharts', 'decimal-point'),
-            thousandsSep: i18n('highcharts', 'thousands-sep'),
+// Sets the texts of Highcharts, given by `getHighchartsTexts`, unless they are applied already.
+// Highcharts 8 has them only globally, so the chart rendered last sets them for every chart on the
+// page.
+function initHighchartsLangOptions(lang) {
+    const serialized = JSON.stringify(lang);
 
-            numericSymbols: ['K', 'M', 'B', 'T', 'P', 'E'],
-        },
-    });
+    if (serialized === appliedLangOptions) {
+        return;
+    }
+
+    appliedLangOptions = serialized;
+    Highcharts.setOptions({lang});
 }
 
 // Backport of the Highcharts 9 fix (we are pinned to v8): when any ancestor scrolls, refresh
@@ -201,8 +166,6 @@ function updateChartPositions() {
 }
 
 function initHighcharts({isMobile}) {
-    initHighchartsLangOptions();
-
     // https://github.com/highcharts/highcharts/issues/11494
     (function (H) {
         H.wrap(H.Tooltip.prototype, 'getLabel', function (proceed, ...rest) {

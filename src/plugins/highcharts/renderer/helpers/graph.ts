@@ -1,4 +1,5 @@
 import type {ChartKitHolidays} from '../../../../types';
+import type {HighchartsTooltipTexts} from '../../i18n/texts';
 import type {
     ExtendedHChart,
     Highcharts,
@@ -22,11 +23,13 @@ type GetGraphArgs = {
     comments?: HighchartsComment[];
     holidays?: ChartKitHolidays;
     isMobile?: boolean;
+    /** Tooltip texts in the language of the chart. */
+    tooltipTexts: HighchartsTooltipTexts;
 };
 
 let highchartsInitialized = false;
 
-function getGraph({options, data, comments, isMobile, holidays}: GetGraphArgs) {
+function getGraph({options, data, comments, isMobile, holidays, tooltipTexts}: GetGraphArgs) {
     if (!highchartsInitialized) {
         highchartsInitialized = true;
         initHighcharts({isMobile});
@@ -38,7 +41,7 @@ function getGraph({options, data, comments, isMobile, holidays}: GetGraphArgs) {
         config: {
             _externalComments: (!options.disableExternalComments && comments) || [],
             _internalComments: data.comments || [],
-            ...prepareConfig(data, options, isMobile, holidays),
+            ...prepareConfig(data, options, tooltipTexts, isMobile, holidays),
         },
         callback: (chart: ExtendedHChart) => {
             if (!chart) {

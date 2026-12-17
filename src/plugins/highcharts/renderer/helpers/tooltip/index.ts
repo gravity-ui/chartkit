@@ -2,7 +2,7 @@
 
 import _escape from 'es-toolkit/compat/escape';
 
-import {i18n} from '../../../../../i18n';
+import type {HighchartsTooltipTexts} from '../../../i18n/texts';
 import type {Highcharts} from '../../../types';
 
 import {escapeHTML} from './helpers';
@@ -220,6 +220,7 @@ const renderRow = (
 export const formatTooltip = (
     data: TooltipData,
     tooltip: Highcharts.Tooltip,
+    texts: HighchartsTooltipTexts,
     isMobile?: boolean,
 ) => {
     const {splitTooltip, activeRowAlwaysFirstInTooltip} = data;
@@ -356,9 +357,7 @@ export const formatTooltip = (
                                             <td colspan="${
                                                 cellsRenderers.length - 1
                                             }" class="_hidden-rows-number">
-                                                ${i18n('chartkit', 'tooltip-rest')} ${
-                                                    data.hiddenRowsNumber
-                                                }
+                                                ${texts.rest} ${data.hiddenRowsNumber}
                                             </td>
                                             <td class="_hidden-rows-value">${
                                                 data.hiddenRowsSum
@@ -374,7 +373,7 @@ export const formatTooltip = (
                                         ? `<tr class="_tooltip-rows__summ-tr">
                                             <td class="_tooltip-rows__summ-td" colspan="${
                                                 cellsRenderers.length - 1
-                                            }">${i18n('chartkit', 'tooltip-sum')}</td>
+                                            }">${texts.sum}</td>
                                             <td class="_tooltip-rows__summ-td _tooltip-rows__summ-td-value">
                                                 ${data.sum}
                                             </td>
