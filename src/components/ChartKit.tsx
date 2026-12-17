@@ -24,7 +24,6 @@ const ChartKitComponent = <T extends ChartKitType>(props: ChartKitComponentProps
     const ckId = React.useMemo(() => getRandomCKId(), []);
     const id = propsId || ckId;
 
-    const lang = settings.get('lang');
     const plugins = settings.get('plugins');
     const plugin = plugins.find((iteratedPlugin) => iteratedPlugin.type === type);
 
@@ -49,7 +48,7 @@ const ChartKitComponent = <T extends ChartKitType>(props: ChartKitComponentProps
     return (
         <React.Suspense fallback={<Loader renderPluginLoader={renderPluginLoader} />}>
             <div className={b({mobile: isMobile}, 'chartkit-theme_common')}>
-                <ChartComponent ref={widgetRef} id={id} lang={lang} {...restProps} />
+                <ChartComponent ref={widgetRef} id={id} {...restProps} />
             </div>
         </React.Suspense>
     );
