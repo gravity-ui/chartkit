@@ -15,7 +15,7 @@ npm install @gravity-ui/chartkit@^9 @gravity-ui/uikit@^8
 
 ## Package layout
 
-The package ships real CommonJS in `build/cjs` and strict ESM in `build/esm`; `main` points to the CommonJS build and `module` to the ESM build, and every entry point of `exports` has `import` and `require` conditions with types. Deep imports of `build/*` files must be updated: import from `@gravity-ui/chartkit` or one of the plugin subpaths (`@gravity-ui/chartkit/gravity-charts`, `@gravity-ui/chartkit/highcharts`, `@gravity-ui/chartkit/indicator`, `@gravity-ui/chartkit/yagr`). Load the package in one format per process: `settings` and the i18n instance are module singletons, so plugins registered through the CommonJS copy are unknown to the ESM copy and `ChartKit` reports `UNKNOWN_PLUGIN`.
+The package ships real CommonJS in `build/cjs` and strict ESM in `build/esm`; `main` points to the CommonJS build and `module` to the ESM build, and every entry point of `exports` has `import` and `require` conditions with types. Deep imports of `build/*` files must be updated: import from `@gravity-ui/chartkit` or one of the plugin subpaths (`@gravity-ui/chartkit/gravity-charts`, `@gravity-ui/chartkit/highcharts`, `@gravity-ui/chartkit/indicator`, `@gravity-ui/chartkit/yagr`). Load the package in one format per process: `settings` and the dictionary of texts in `@gravity-ui/uikit` are module singletons, so plugins registered through the CommonJS copy are unknown to the ESM copy and `ChartKit` reports `UNKNOWN_PLUGIN`, and [texts registered](./localization.md) in one copy are missing in the other.
 
 ## `gravity-charts` data from charts 1
 
