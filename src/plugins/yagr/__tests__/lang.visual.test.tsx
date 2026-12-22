@@ -10,6 +10,7 @@ import {ChartKit} from '../../../components/ChartKit';
 import {settings} from '../../../libs';
 import {useYagrTooltipTexts} from '../i18n/texts';
 import {YagrPlugin} from '../index';
+import {useWidgetData} from '../renderer/useWidgetData';
 import type {Yagr, YagrWidgetData} from '../types';
 
 settings.set({plugins: [YagrPlugin]});
@@ -172,6 +173,81 @@ describe('yagr language', () => {
         const chart = await renderChart(getData());
 
         await expectTexts(chart, RU);
+    });
+
+    test.each([
+        {name: 'language', next: {lang: 'en', theme: 'light'}},
+        {name: 'theme', next: {lang: 'ru', theme: 'dark'}},
+    ])('a series hidden through the legend stays hidden when the $name changes', async ({next}) => {
+        // The number format takes the locale of the app: that must not give the config new series.
+        const data = getData({
+            legend: {show: true},
+            chart: {appearance: {locale: 'ru'}},
+        });
+        data.data.graphs.forEach((graph) => {
+            graph.dataLabels = {enabled: true, format: {precision: 2}};
+        });
+        let chart: Yagr | undefined;
+        const handleLoad = (widget: Yagr) => {
+            chart = widget;
+        };
+        const renderThemedChart = ({lang, theme}: {lang: string; theme: string}) => (
+            <Provider theme={theme} lang={lang}>
+                <Chart data={data} onLoad={handleLoad} />
+            </Provider>
+        );
+        const getLegendItem = (id: string) =>
+            chart?.root.querySelector<HTMLElement>(`[data-serie-id="${id}"]`);
+        const getHiddenSeries = () =>
+            chart?.uplot.series.filter(({show}) => show === false).map(({id}) => id);
+
+        const screen = await render(renderThemedChart({lang: 'ru', theme: 'light'}));
+        await vi.waitFor(() => expect(getLegendItem('B')).toBeTruthy());
+        getLegendItem('B')?.click();
+        await vi.waitFor(() => expect(getHiddenSeries()).toEqual(['B']));
+        const tooltipConfig = chart?.config.tooltip;
+
+        await screen.rerender(renderThemedChart(next));
+
+        // Every rebuilt config has its own tooltip config.
+        await vi.waitFor(() => expect(chart?.config.tooltip).not.toBe(tooltipConfig));
+        expect(getHiddenSeries()).toEqual(['B']);
+        expect(getLegendItem('B')?.classList).toContain('yagr-legend__item_hidden');
+        expect(getLegendItem('A')?.classList).not.toContain('yagr-legend__item_hidden');
+    });
+
+    test('the series are prepared again only for new graphs or a new string locale', async () => {
+        const {data} = getData();
+        // A new `libraryConfig` with a new locale object on each render.
+        const {result, rerender} = await renderHook(
+            (locale: 'ru' | 'en' | undefined) =>
+                useWidgetData(
+                    {
+                        type: 'yagr',
+                        id: 'chart',
+                        data: {
+                            data,
+                            libraryConfig: {
+                                chart: {appearance: {locale: locale ?? {'hide-all': 'Hide'}}},
+                            },
+                        },
+                    },
+                    'chart',
+                ),
+            {initialProps: undefined, wrapper: RuProvider},
+        );
+        const {config} = result.current;
+
+        await rerender(undefined);
+        expect(result.current.config).not.toBe(config);
+        expect(result.current.config.series).toBe(config.series);
+
+        await rerender('ru');
+        const ruSeries = result.current.config.series;
+        expect(ruSeries).not.toBe(config.series);
+
+        await rerender('ru');
+        expect(result.current.config.series).toBe(ruSeries);
     });
 
     test('the tooltip texts keep their reference while they stay the same', async () => {

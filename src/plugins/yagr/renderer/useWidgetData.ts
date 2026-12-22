@@ -19,7 +19,14 @@ export const useWidgetData = (
     // same, so the config is rebuilt only when the language changes.
     const tooltipTexts = useYagrTooltipTexts();
     const locale = useYagrLocale();
-    const series = React.useMemo(() => prepareSeries(data.graphs), [data.graphs]);
+    // Yagr keeps the hidden state of the series on these objects, so they are prepared apart from the
+    // config. Only a string locale matters for numbers: a locale object may be new on each render.
+    const appLocale = libraryConfig.chart?.appearance?.locale;
+    const numberLang = typeof appLocale === 'string' ? appLocale : undefined;
+    const series = React.useMemo(
+        () => prepareSeries(data.graphs, numberLang),
+        [data.graphs, numberLang],
+    );
     const config: MinimalValidConfig = React.useMemo(
         () =>
             shapeYagrConfig({

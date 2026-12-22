@@ -15,10 +15,13 @@ type ConfigOptions = {
     locale?: SupportedLocales;
 };
 
+// Prepares the series with the string locale of the app, as `useWidgetData` does.
 function createConfig(graphs: YagrGraph[], {libraryConfig = {}, locale = 'en'}: ConfigOptions) {
+    const appLocale = libraryConfig.chart?.appearance?.locale;
+
     return shapeYagrConfig({
         data: {timeline: [1], graphs},
-        series: prepareSeries(graphs),
+        series: prepareSeries(graphs, typeof appLocale === 'string' ? appLocale : undefined),
         libraryConfig,
         theme: 'light',
         tooltipTexts: getEnglishTooltipTexts(),
@@ -381,8 +384,16 @@ describe('YagrDataLabelsPlugin', () => {
             expect(ctx.fillText.mock.calls.map(([text]) => text)).toEqual(['20,00', '20.00']);
         });
 
-        test('does not change the prepared series', () => {
-            const series = prepareSeries(graphs);
+        test('does not change the graphs of the app', () => {
+            const series = prepareSeries(graphs, 'ru');
+
+            expect(graphs[0].dataLabels?.format).toEqual({precision: 2});
+            expect(series[0].dataLabels?.format).toEqual({precision: 2, lang: 'ru'});
+        });
+
+        test('the config gets the prepared series as they are', () => {
+            // Yagr keeps the hidden state of a series on its object.
+            const series = prepareSeries(graphs, 'ru');
             const config = shapeYagrConfig({
                 data: {timeline: [1], graphs},
                 series,
@@ -392,9 +403,7 @@ describe('YagrDataLabelsPlugin', () => {
                 locale: 'en',
             });
 
-            expect(series[0].dataLabels?.format?.lang).toBeUndefined();
-            expect(graphs[0].dataLabels?.format?.lang).toBeUndefined();
-            expect((config.series[0] as YagrGraph).dataLabels?.format?.lang).toBe('ru');
+            expect(config.series).toBe(series);
         });
     });
 

@@ -22,10 +22,9 @@ const GRAPH_ID_PREFIX = 'chartkit-yagr-series';
 const TOOLTIP_HEADER_CLASS_NAME = '_tooltip-header';
 const TOOLTIP_LIST_CLASS_NAME = '_tooltip-list';
 
-type YagrLocale = NonNullable<YagrChartOptions['appearance']>['locale'];
-
 type ShapeYagrConfigArgs = {
     data: YagrWidgetData['data'];
+    /** Series from `prepareSeries`, passed to the config as they are. */
     series: YagrConfig['series'];
     libraryConfig: YagrWidgetData['libraryConfig'];
     theme: YagrTheme;
@@ -177,7 +176,34 @@ function getGraphId(index: number) {
     return `${GRAPH_ID_PREFIX}-${index}`;
 }
 
-export function prepareSeries(graphs: YagrGraph[]) {
+/**
+ * Gives the number format of the data labels `lang` when it has none. Without `lang` the labels
+ * plugin takes the language of the settings.
+ */
+function getDataLabels(
+    dataLabels: YagrGraph['dataLabels'],
+    lang?: string,
+): YagrGraph['dataLabels'] {
+    if (!dataLabels) {
+        return dataLabels;
+    }
+
+    const {format} = dataLabels;
+
+    return format && lang !== undefined && format.lang === undefined
+        ? {...dataLabels, format: {...format, lang}}
+        : {...dataLabels};
+}
+
+/**
+ * Copies the graphs of the app into the series of the config. Yagr keeps the state of a series, such
+ * as hidden through the legend, on these objects: prepare them again only when the arguments change.
+ *
+ * `appLocale` is the locale the app has set in `libraryConfig.chart.appearance.locale`, when it is a
+ * string: the language of numbers in data labels without `format.lang`. It is not the locale of the
+ * chart language, which numbers do not follow.
+ */
+export function prepareSeries(graphs: YagrGraph[], appLocale?: string) {
     const knownIds = new Set<string>();
     const usedIds = new Set<string>();
 
@@ -210,29 +236,8 @@ export function prepareSeries(graphs: YagrGraph[]) {
             data: graph._data?.length
                 ? graph._data.map((point) => point.value)
                 : (graph.data ?? []).slice(),
-            dataLabels: graph.dataLabels && {...graph.dataLabels},
+            dataLabels: getDataLabels(graph.dataLabels, appLocale),
         };
-    });
-}
-
-/**
- * Gives the number format of the data labels the locale the app has set in
- * `libraryConfig.chart.appearance.locale`, when it is a string and the format has no `lang`: the
- * number language does not follow the language of the chart, which the merged locale defaults to.
- * The labels plugin reads the series of the config on every draw; for a format still without `lang`
- * it takes the language of the settings.
- */
-function setDataLabelsLang(series: YagrGraph[], appLocale: YagrLocale): YagrGraph[] {
-    if (typeof appLocale !== 'string') {
-        return series;
-    }
-
-    return series.map((graph) => {
-        const format = graph.dataLabels?.format;
-
-        return format && format.lang === undefined
-            ? {...graph, dataLabels: {...graph.dataLabels, format: {...format, lang: appLocale}}}
-            : graph;
     });
 }
 
@@ -241,7 +246,7 @@ export const shapeYagrConfig = (args: ShapeYagrConfigArgs): MinimalValidConfig =
     const config: MinimalValidConfig = {
         ...libraryConfig,
         timeline: data.timeline,
-        series: setDataLabelsLang(series, libraryConfig.chart?.appearance?.locale),
+        series,
         plugins: {...libraryConfig.plugins, chartKitDataLabels: YagrDataLabelsPlugin},
     };
 
