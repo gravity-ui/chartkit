@@ -8,6 +8,14 @@ import {mergeSettingStrategy} from './mergeSettingStrategy';
 
 interface Settings {
     plugins: ChartKitPlugin[];
+    /**
+     * Language of numbers in `indicator` values and Yagr data labels without their own `lang`.
+     * Defaults to `en`.
+     *
+     * Setting it also calls `configure({lang})` of `@gravity-ui/uikit`: the global language of uikit
+     * components and of the chart texts. A language set on `Provider` or `LangProvider` takes
+     * precedence for the texts, but does not change the language of numbers.
+     */
     lang: ChartKitLang;
     extra?: {
         holidays?: ChartKitHolidays;
