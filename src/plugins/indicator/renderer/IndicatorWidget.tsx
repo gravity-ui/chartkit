@@ -27,15 +27,16 @@ export const IndicatorWidget = React.forwardRef<
 
     const {t} = i18n.useTranslation();
 
-    // Outside the memo below: `t` changes on every `configure()` call.
-    if (isEmpty(config.data)) {
-        throw new ChartKitError({
-            code: CHARTKIT_ERROR_CODE.NO_DATA,
-            message: t('label_no-data'),
-        });
-    }
+    const normalizedData = React.useMemo(() => {
+        if (isEmpty(config.data)) {
+            throw new ChartKitError({
+                code: CHARTKIT_ERROR_CODE.NO_DATA,
+                message: t('label_no-data'),
+            });
+        }
 
-    const normalizedData = React.useMemo(() => normalizeIndicatorData(config).data ?? [], [config]);
+        return normalizeIndicatorData(config).data ?? [];
+    }, [config, t]);
 
     const generatedId = React.useMemo(
         () => `${id}_${getRandomCKId()}`,
