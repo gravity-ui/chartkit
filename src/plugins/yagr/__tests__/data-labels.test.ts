@@ -1,16 +1,17 @@
 import {YagrDataLabelsPlugin as createDataLabelsPlugin} from '../plugins/YagrDataLabelsPlugin';
 import {prepareSeries, shapeYagrConfig} from '../renderer/utils';
-import type {Yagr, YagrGraph} from '../types';
+import type {Yagr, YagrGraph, YagrWidgetData} from '../types';
 
 function createChartMock(
     graphs: YagrGraph[] = [
         {id: 'a', data: [], _data: [{value: 20, label: 'Plan'}], dataLabels: {enabled: true}},
     ],
+    libraryConfig: YagrWidgetData['libraryConfig'] = {},
 ) {
     const config = shapeYagrConfig({
         data: {timeline: [1], graphs},
         series: prepareSeries(graphs),
-        libraryConfig: {},
+        libraryConfig,
         theme: 'light',
         tooltipTexts: {sum: 'Sum', rest: 'Rest'},
         locale: 'en',
@@ -311,8 +312,7 @@ describe('YagrDataLabelsPlugin', () => {
         });
 
         test('follows a string locale of the app', () => {
-            const {ctx, chart, draw} = createChartMock(graphs);
-            chart.config.series = prepareSeries(graphs, 'ru');
+            const {ctx, draw} = createChartMock(graphs, {chart: {appearance: {locale: 'ru'}}});
             draw();
 
             expect(ctx.fillText.mock.calls[0]?.[0]).toBe('20,00');

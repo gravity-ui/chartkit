@@ -25,6 +25,14 @@ const DATA: YagrWidgetData = {
     },
 };
 
+const LABELED_DATA: YagrWidgetData['data'] = {
+    ...DATA.data,
+    graphs: DATA.data.graphs.map((graph) => ({
+        ...graph,
+        dataLabels: {enabled: true, format: {precision: 2}},
+    })),
+};
+
 describe('yagr language', () => {
     let chart: Yagr | undefined;
 
@@ -55,6 +63,7 @@ describe('yagr language', () => {
     }
 
     afterEach(() => {
+        vi.restoreAllMocks();
         chart = undefined;
         settings.set({lang: 'en'});
     });
@@ -74,34 +83,50 @@ describe('yagr language', () => {
         await expectTexts(RU);
     });
 
-    test('a series hidden through the legend stays hidden when the language changes', async () => {
-        // The number format takes the locale of the app: that must not give the config new series.
-        const data: YagrWidgetData = {
-            data: {
-                ...DATA.data,
-                graphs: DATA.data.graphs.map((graph) => ({
-                    ...graph,
-                    dataLabels: {enabled: true, format: {precision: 2}},
-                })),
-            },
-            libraryConfig: {...DATA.libraryConfig, chart: {appearance: {locale: 'ru'}}},
-        };
+    describe('a series hidden through the legend stays hidden', () => {
+        // Without `lang` in the format, the numbers take the locale of the app.
+        const getLabeledData = (locale: 'ru' | 'en'): YagrWidgetData => ({
+            data: LABELED_DATA,
+            libraryConfig: {...DATA.libraryConfig, chart: {appearance: {locale}}},
+        });
+
         const getHiddenSeries = () =>
             chart?.uplot.series.filter(({show}) => show === false).map(({id}) => id);
 
-        const screen = await render(<LangProvider lang="ru">{renderChart(data)}</LangProvider>);
-        await vi.waitFor(() => {
-            const item = chart?.root.querySelector<HTMLElement>('[data-serie-id="B"]');
-            expect(item).toBeTruthy();
-            item?.click();
+        async function hideSeries(id: string) {
+            await vi.waitFor(() => {
+                const item = chart?.root.querySelector<HTMLElement>(`[data-serie-id="${id}"]`);
+                expect(item).toBeTruthy();
+                item?.click();
+            });
+            await vi.waitFor(() => expect(getHiddenSeries()).toEqual([id]));
+        }
+
+        test('when the language of the provider changes', async () => {
+            const data = {...DATA, data: LABELED_DATA};
+            const screen = await render(<LangProvider lang="ru">{renderChart(data)}</LangProvider>);
+            await hideSeries('B');
+
+            await screen.rerender(<LangProvider lang="en">{renderChart(data)}</LangProvider>);
+
+            await expectTexts({...EN, rest: 'Rest 1'});
+            expect(getHiddenSeries()).toEqual(['B']);
         });
-        await vi.waitFor(() => expect(getHiddenSeries()).toEqual(['B']));
-        const tooltipConfig = chart?.config.tooltip;
 
-        await screen.rerender(<LangProvider lang="en">{renderChart(data)}</LangProvider>);
+        test('when the locale of the app changes', async () => {
+            const fillText = vi.spyOn(CanvasRenderingContext2D.prototype, 'fillText');
+            const getDrawnTexts = () => fillText.mock.calls.map(([text]) => text);
 
-        // Every rebuilt config has its own tooltip config.
-        await vi.waitFor(() => expect(chart?.config.tooltip).not.toBe(tooltipConfig));
-        expect(getHiddenSeries()).toEqual(['B']);
+            const screen = await render(renderChart(getLabeledData('ru')));
+            await hideSeries('B');
+            expect(getDrawnTexts()).toContain('1,00');
+            fillText.mockClear();
+
+            await screen.rerender(renderChart(getLabeledData('en')));
+
+            await vi.waitFor(() => expect(getDrawnTexts()).toContain('1.00'));
+            expect(getDrawnTexts()).not.toContain('1,00');
+            expect(getHiddenSeries()).toEqual(['B']);
+        });
     });
 });

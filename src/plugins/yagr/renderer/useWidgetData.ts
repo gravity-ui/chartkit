@@ -20,14 +20,8 @@ export const useWidgetData = (
     const {lang, fallbackLang} = useLang();
     // Yagr throws on any other locale string.
     const locale = [lang, fallbackLang].find(isYagrLocale) ?? 'en';
-    // Only a string locale sets the language of numbers; a locale object may be new on each render.
-    const appLocale = libraryConfig.chart?.appearance?.locale;
-    const numberLang = typeof appLocale === 'string' ? appLocale : undefined;
     // Yagr keeps the hidden state on the series, so a config rebuild must not prepare them again.
-    const series = React.useMemo(
-        () => prepareSeries(data.graphs, numberLang),
-        [data.graphs, numberLang],
-    );
+    const series = React.useMemo(() => prepareSeries(data.graphs), [data.graphs]);
     const config: MinimalValidConfig = React.useMemo(
         () =>
             shapeYagrConfig({

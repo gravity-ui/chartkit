@@ -3,6 +3,7 @@ import {defaults} from '@gravity-ui/yagr';
 
 import {merge} from '../../../utils/merge';
 import {YagrDataLabelsPlugin} from '../plugins/YagrDataLabelsPlugin';
+import type {DataLabelsConfig} from '../plugins/YagrDataLabelsPlugin';
 import type {
     MinimalValidConfig,
     SupportedLocales,
@@ -170,8 +171,7 @@ function getGraphId(index: number) {
     return `${GRAPH_ID_PREFIX}-${index}`;
 }
 
-/** `appLocale` is the string locale set by the app: the default language of numbers in data labels. */
-export function prepareSeries(graphs: YagrGraph[], appLocale?: string) {
+export function prepareSeries(graphs: YagrGraph[]) {
     const knownIds = new Set<string>();
     const usedIds = new Set<string>();
 
@@ -187,7 +187,6 @@ export function prepareSeries(graphs: YagrGraph[], appLocale?: string) {
     }
 
     return graphs.map((graph, index) => {
-        const {dataLabels} = graph;
         let id = graph.id || graph.name;
         if (!id || (!graph.id && usedIds.has(id))) {
             id = getGraphId(index);
@@ -205,24 +204,21 @@ export function prepareSeries(graphs: YagrGraph[], appLocale?: string) {
             data: graph._data?.length
                 ? graph._data.map((point) => point.value)
                 : (graph.data ?? []).slice(),
-            dataLabels: dataLabels && {
-                ...dataLabels,
-                format: dataLabels.format && {
-                    ...dataLabels.format,
-                    lang: dataLabels.format.lang ?? appLocale,
-                },
-            },
+            dataLabels: graph.dataLabels && {...graph.dataLabels},
         };
     });
 }
 
 export const shapeYagrConfig = (args: ShapeYagrConfigArgs): MinimalValidConfig => {
     const {data, series, libraryConfig, theme, tooltipTexts, locale} = args;
-    const config: MinimalValidConfig = {
+    const appLocale = libraryConfig.chart?.appearance?.locale;
+    const config: MinimalValidConfig & DataLabelsConfig = {
         ...libraryConfig,
         timeline: data.timeline,
         series,
         plugins: {...libraryConfig.plugins, chartKitDataLabels: YagrDataLabelsPlugin},
+        // Set even when undefined: Yagr merges configs, so an omitted field would keep its old value.
+        chartKitNumberLang: typeof appLocale === 'string' ? appLocale : undefined,
     };
 
     const {timeZone} = data;
