@@ -6,11 +6,13 @@ export {SplitTooltip, SplitTooltipLayout} from './components/SplitTooltip';
 export type {SplitTooltipProps, SplitTooltipRenderProps} from './components/SplitTooltip';
 
 export type {
+    ChartKitKeysets,
     ChartKitLang,
     ChartKitOnLoadData,
     ChartKitOnRenderData,
     ChartKitOnChartLoad,
     ChartKitOnError,
+    ChartKitPartialKeysets,
     ChartKitPlugin,
     ChartKitProps,
     ChartKitRef,

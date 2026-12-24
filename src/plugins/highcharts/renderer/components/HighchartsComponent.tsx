@@ -4,7 +4,6 @@ import get from 'es-toolkit/compat/get';
 import Highcharts, {Chart, ChartCallbackFunction, Options} from 'highcharts';
 
 import {settings} from '../../../../libs';
-import {settingsEventEmitter} from '../../../../libs/settings/settings';
 import type {ChartKitProps} from '../../../../types';
 import {getChartPerformanceDuration, getRandomCKId, markChartPerformance} from '../../../../utils';
 import type {HighchartsWidgetData, StringParams} from '../../types';
@@ -27,17 +26,15 @@ type State = {
     isError: boolean;
 };
 
-settingsEventEmitter.on('change-lang', {
-    id: 'hc-lang-handler',
-    action: initHighchartsLangOptions,
-});
-
 export class HighchartsComponent extends React.PureComponent<Props, State> {
     static defaultProps: Partial<Props> = {
         hoistConfigError: true,
     };
 
     static getDerivedStateFromProps(nextProps: Props, prevState: State) {
+        // The global language may have changed since the last render.
+        initHighchartsLangOptions();
+
         const isCurrentTooltipSplitted = get(prevState, 'options.tooltip.splitTooltip');
         const tooltipTypeWasChanged = isCurrentTooltipSplitted !== nextProps.splitTooltip;
 

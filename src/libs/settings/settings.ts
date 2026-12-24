@@ -1,15 +1,22 @@
 import {configure} from '@gravity-ui/uikit';
 import get from 'es-toolkit/compat/get';
 
-import {i18nFactory} from '../../i18n';
 import type {ChartKitHolidays, ChartKitLang, ChartKitPlugin} from '../../types';
 import {mergeWith} from '../../utils/merge';
 
-import {EventEmitter} from './eventEmitter';
 import {mergeSettingStrategy} from './mergeSettingStrategy';
 
 interface Settings {
     plugins: ChartKitPlugin[];
+    /**
+     * Language of numbers in `indicator` values and Yagr data labels without their own `lang`.
+     * Defaults to `en`.
+     *
+     * Setting it also calls `configure({lang})` of `@gravity-ui/uikit`: the global language of uikit
+     * components and of the chart texts. A language set on `Provider` or `LangProvider` takes
+     * precedence for the texts (except those of `highcharts` charts), but does not change the
+     * language of numbers.
+     */
     lang: ChartKitLang;
     extra?: {
         holidays?: ChartKitHolidays;
@@ -17,11 +24,6 @@ interface Settings {
 }
 
 type SettingKey = keyof Settings;
-type SettingsEventsMap = {
-    'change-lang': ChartKitLang;
-};
-
-export const settingsEventEmitter = new EventEmitter<SettingsEventsMap>();
 
 const removeUndefinedValues = <T extends Record<string, any>>(data: T) => {
     return Object.entries(data).reduce((acc, [key, value]) => {
@@ -33,20 +35,11 @@ const removeUndefinedValues = <T extends Record<string, any>>(data: T) => {
     }, {} as T);
 };
 
-const updateLang = (lang: ChartKitLang) => {
-    configure({lang});
-    i18nFactory.setLang(lang);
-};
-
 class ChartKitSettings {
     private settings: Settings = {
         plugins: [],
         lang: 'en',
     };
-
-    constructor() {
-        updateLang(this.get('lang'));
-    }
 
     get<T extends SettingKey>(key: T) {
         return get(this.settings, key);
@@ -58,9 +51,7 @@ class ChartKitSettings {
         this.settings = mergeWith(this.settings, filteredUpdates, mergeSettingStrategy);
 
         if (filteredUpdates.lang) {
-            const lang = filteredUpdates.lang || this.get('lang');
-            updateLang(lang);
-            settingsEventEmitter.dispatch('change-lang', lang);
+            configure({lang: filteredUpdates.lang});
         }
     }
 }

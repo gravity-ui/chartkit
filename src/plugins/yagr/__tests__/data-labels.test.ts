@@ -1,17 +1,20 @@
 import {YagrDataLabelsPlugin as createDataLabelsPlugin} from '../plugins/YagrDataLabelsPlugin';
 import {prepareSeries, shapeYagrConfig} from '../renderer/utils';
-import type {Yagr, YagrGraph} from '../types';
+import type {Yagr, YagrGraph, YagrWidgetData} from '../types';
 
 function createChartMock(
     graphs: YagrGraph[] = [
         {id: 'a', data: [], _data: [{value: 20, label: 'Plan'}], dataLabels: {enabled: true}},
     ],
+    libraryConfig: YagrWidgetData['libraryConfig'] = {},
 ) {
     const config = shapeYagrConfig({
         data: {timeline: [1], graphs},
         series: prepareSeries(graphs),
-        libraryConfig: {},
+        libraryConfig,
         theme: 'light',
+        tooltipTexts: {sum: 'Sum', rest: 'Rest'},
+        locale: 'en',
     });
     const ctx = {
         canvas: {width: 800},
@@ -293,6 +296,27 @@ describe('YagrDataLabelsPlugin', () => {
             ['1', 760, 190],
             ['1', 400, 490],
         ]);
+    });
+
+    describe('number language', () => {
+        const graphs: YagrGraph[] = [
+            {id: 'a', data: [20], dataLabels: {enabled: true, format: {precision: 2}}},
+        ];
+
+        test('does not follow the language of the chart', () => {
+            const {ctx, chart, draw} = createChartMock(graphs);
+            chart.config.chart.appearance = {locale: 'ru'};
+            draw();
+
+            expect(ctx.fillText.mock.calls[0]?.[0]).toBe('20.00');
+        });
+
+        test('follows a string locale of the app', () => {
+            const {ctx, draw} = createChartMock(graphs, {chart: {appearance: {locale: 'ru'}}});
+            draw();
+
+            expect(ctx.fillText.mock.calls[0]?.[0]).toBe('20,00');
+        });
     });
 
     test('centers labels wider than the plot', () => {

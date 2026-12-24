@@ -33,7 +33,9 @@ export interface YagrDataLabels {
     enabled?: boolean;
     /**
      * Number formatting for values without an explicit label.
-     * `lang` defaults to the chart locale.
+     * `lang` defaults to the locale set in `libraryConfig.chart.appearance.locale` when it is a
+     * string, else to the `lang` of the settings. It does not follow the language of the chart's
+     * React context (`Provider` or `LangProvider` of `@gravity-ui/uikit`).
      */
     format?: FormatNumberOptions;
     /**

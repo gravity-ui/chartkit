@@ -3,7 +3,7 @@ import {dateTime} from '@gravity-ui/date-utils';
 import type {TooltipRenderOptions, TooltipRow, ValueFormatter, YagrWidgetData} from '../../types';
 
 import {formatTooltip} from './tooltip';
-import type {TooltipData, TooltipLine} from './types';
+import type {TooltipData, TooltipLine, TooltipTexts} from './types';
 
 const calcOption = <T>(d: T | {[key in string]: T} | undefined) => {
     return typeof d === 'object' && d !== null
@@ -24,7 +24,7 @@ const getSeriesColorProperty = ({data, rowId}: {data: TooltipRenderOptions; rowI
  * tooltip renderer.
  */
 export const getRenderTooltip =
-    (userData: YagrWidgetData['data']) => (data: TooltipRenderOptions) => {
+    (userData: YagrWidgetData['data'], texts: TooltipTexts) => (data: TooltipRenderOptions) => {
         const {timeZone} = userData;
         const cfg = data.yagr.config;
         const timeMultiplier = cfg.chart.timeMultiplier || 1;
@@ -82,7 +82,9 @@ export const getRenderTooltip =
             tooltipFormatOptions.sum = valueFormatter(sumTotal);
         }
 
-        return formatTooltip(tooltipFormatOptions, {
-            lastVisibleRowIndex: state.pinned ? rows.length - 1 : maxLines - 1,
-        });
+        return formatTooltip(
+            tooltipFormatOptions,
+            {lastVisibleRowIndex: state.pinned ? rows.length - 1 : maxLines - 1},
+            texts,
+        );
     };

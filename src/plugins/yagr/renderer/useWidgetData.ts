@@ -1,11 +1,14 @@
 import React from 'react';
 
-import {useThemeValue} from '@gravity-ui/uikit';
+import {useLang, useThemeValue} from '@gravity-ui/uikit';
 import type {YagrChartProps} from '@gravity-ui/yagr/react';
 
-import type {MinimalValidConfig, YagrTheme, YagrWidgetProps} from '../types';
+import {i18n} from '../i18n';
+import type {MinimalValidConfig, SupportedLocales, YagrTheme, YagrWidgetProps} from '../types';
 
 import {prepareSeries, shapeYagrConfig} from './utils';
+
+const isYagrLocale = (lang: string): lang is SupportedLocales => lang === 'en' || lang === 'ru';
 
 export const useWidgetData = (
     props: YagrWidgetProps,
@@ -13,6 +16,11 @@ export const useWidgetData = (
 ): {config: MinimalValidConfig; debug: YagrChartProps['debug']} => {
     const {data, sources, libraryConfig} = props.data;
     const theme = useThemeValue() as YagrTheme;
+    const {t} = i18n.useTranslation();
+    const {lang, fallbackLang} = useLang();
+    // Yagr throws on any other locale string.
+    const locale = [lang, fallbackLang].find(isYagrLocale) ?? 'en';
+    // Yagr keeps the hidden state on the series, so a config rebuild must not prepare them again.
     const series = React.useMemo(() => prepareSeries(data.graphs), [data.graphs]);
     const config: MinimalValidConfig = React.useMemo(
         () =>
@@ -21,9 +29,11 @@ export const useWidgetData = (
                 series,
                 libraryConfig,
                 theme,
+                tooltipTexts: {sum: t('label_tooltip-sum'), rest: t('label_tooltip-rest')},
+                locale,
                 customTooltip: Boolean(props.tooltip),
             }),
-        [data, series, libraryConfig, theme, props.tooltip],
+        [data, series, libraryConfig, theme, t, locale, props.tooltip],
     );
     const debug: YagrChartProps['debug'] = React.useMemo(() => {
         const filename = sources

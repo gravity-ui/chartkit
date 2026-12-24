@@ -1,5 +1,7 @@
 import React from 'react';
 
+import {i18n} from '../../i18n/errors';
+import type {ErrorsTranslate} from '../../i18n/errors';
 import type {ChartKitError} from '../../libs';
 import {CHARTKIT_ERROR_CODE} from '../../libs';
 import type {ChartKitOnError, ChartKitProps, ChartKitType, RenderError} from '../../types';
@@ -12,11 +14,15 @@ type Props = {
     renderError?: RenderError;
 };
 
+type BoundaryProps = Props & {
+    t: ErrorsTranslate;
+};
+
 type State = {
     error?: ChartKitError | Error;
 };
 
-export class ErrorBoundary extends React.Component<Props, State> {
+class ErrorBoundaryComponent extends React.Component<BoundaryProps, State> {
     static getDerivedStateFromError(error: Error) {
         return {error};
     }
@@ -25,7 +31,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
         error: undefined,
     };
 
-    componentDidUpdate(prevProps: Readonly<Props>) {
+    componentDidUpdate(prevProps: Readonly<BoundaryProps>) {
         if (prevProps.data !== this.props.data) {
             const {error} = this.state;
             if (
@@ -52,7 +58,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
         const {error} = this.state;
 
         if (error) {
-            const message = getErrorMessage(error);
+            const message = getErrorMessage(error, this.props.t);
 
             if (this.props.renderError) {
                 return this.props.renderError({
@@ -73,4 +79,11 @@ export class ErrorBoundary extends React.Component<Props, State> {
             this.setState({error: undefined});
         }
     };
+}
+
+// A wrapper, because a class cannot call the hook.
+export function ErrorBoundary(props: Props) {
+    const {t} = i18n.useTranslation();
+
+    return <ErrorBoundaryComponent {...props} t={t} />;
 }

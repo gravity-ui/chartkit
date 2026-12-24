@@ -6,6 +6,14 @@ import type {Yagr, YagrGraph} from '../../types';
 
 type LabeledSeries = RawSerieData & Pick<YagrGraph, '_data' | 'dataLabels'>;
 
+export type DataLabelsConfig = {
+    /**
+     * The string locale set by the app. `chart.appearance.locale` does not tell it apart from the
+     * default one, which follows the language of the chart.
+     */
+    chartKitNumberLang: string | undefined;
+};
+
 type PositionedLabel = {
     text: string;
     x: number;
@@ -28,6 +36,8 @@ function isOverlapping(first: PositionedLabel, second: PositionedLabel) {
 function drawLabels(yagr: Yagr, u: Yagr['uplot']) {
     const seriesIndexById = new Map(u.series.map((series, index) => [series.id, index]));
     const {ctx, bbox} = u;
+    const config: Yagr['config'] & Partial<DataLabelsConfig> = yagr.config;
+    const numberLang = config.chartKitNumberLang ?? settings.get('lang');
     const pixelRatio = ctx.canvas.width / u.width;
     const style = getComputedStyle(yagr.root);
     const fontSize = 11 * pixelRatio;
@@ -47,7 +57,7 @@ function drawLabels(yagr: Yagr, u: Yagr['uplot']) {
         ctx.textBaseline = 'bottom';
 
         // Process later input series first so their labels take priority.
-        [...yagr.config.series].reverse().forEach((series: LabeledSeries) => {
+        [...config.series].reverse().forEach((series: LabeledSeries) => {
             if (series.id === undefined) {
                 return;
             }
@@ -67,12 +77,9 @@ function drawLabels(yagr: Yagr, u: Yagr['uplot']) {
             }
 
             const padding = (series.dataLabels.padding ?? 5) * pixelRatio;
-            const locale = yagr.config.chart.appearance?.locale;
             const format = series.dataLabels.format && {
                 ...series.dataLabels.format,
-                lang:
-                    series.dataLabels.format.lang ??
-                    (typeof locale === 'string' ? locale : settings.get('lang')),
+                lang: series.dataLabels.format.lang ?? numberLang,
             };
             const scale = uplotSeries.scale || 'y';
             const labels: PositionedLabel[] = [];

@@ -4,7 +4,6 @@ import {Chart} from '@gravity-ui/charts';
 import type {ChartProps, ChartRef} from '@gravity-ui/charts';
 import afterFrame from 'afterframe';
 
-import {settings} from '../../../libs';
 import type {ChartKitProps, ChartKitWidgetRef} from '../../../types';
 import {measurePerformance} from '../../../utils';
 
@@ -19,7 +18,6 @@ export const GravityChartsWidget = React.forwardRef<
 >(function GravityChartsWidget(props, forwardedRef) {
     const {data, tooltip, onLoad, onRender, onChartLoad} = props;
     vaildateData(props);
-    const lang = settings.get('lang');
     const performanceMeasure = React.useRef<ReturnType<typeof measurePerformance> | null>(
         measurePerformance(),
     );
@@ -93,7 +91,6 @@ export const GravityChartsWidget = React.forwardRef<
         <ChartComponent
             ref={chartRef}
             data={data}
-            lang={lang}
             onReady={handleChartReady}
             onReflowError={handleReflowError}
         />

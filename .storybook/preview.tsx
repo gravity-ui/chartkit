@@ -20,7 +20,7 @@ configure({
 const withContextProvider: Decorator = (Story, context) => {
     return (
         <React.StrictMode>
-            <Provider theme={context.globals.theme}>
+            <Provider theme={context.globals.theme} lang={context.globals.lang}>
                 <Story {...context} />
             </Provider>
         </React.StrictMode>

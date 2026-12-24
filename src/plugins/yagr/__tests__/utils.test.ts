@@ -4,6 +4,8 @@ import {expectTypeOf} from 'vitest';
 import {getUplotTimezoneAligner, prepareSeries, shapeYagrConfig} from '../renderer/utils';
 import type {MinimalValidConfig, YagrGraph, YagrWidgetData} from '../types';
 
+const TOOLTIP_TEXTS = {sum: 'Sum', rest: 'Rest'};
+
 const DATA: YagrWidgetData['data'] = {
     timeline: [1],
     graphs: [{data: [45]}],
@@ -27,13 +29,13 @@ vi.mock('@gravity-ui/date-utils', async () => {
 describe('plugins/yagr/utils', () => {
     describe('shapeYagrConfig > check chart property', () => {
         test.each<[Partial<MinimalValidConfig['chart']>, Partial<MinimalValidConfig['chart']>]>([
-            [{}, {appearance: {locale: 'en', theme: 'dark'}}],
-            [{appearance: {locale: 'ru'}}, {appearance: {locale: 'ru', theme: 'dark'}}],
-            [{appearance: {theme: 'light'}}, {appearance: {locale: 'en', theme: 'light'}}],
+            [{}, {appearance: {locale: 'ru', theme: 'dark'}}],
+            [{appearance: {locale: 'en'}}, {appearance: {locale: 'en', theme: 'dark'}}],
+            [{appearance: {theme: 'light'}}, {appearance: {locale: 'ru', theme: 'light'}}],
             [
                 {series: {type: 'dots'}, select: {zoom: false}, timeMultiplier: 1},
                 {
-                    appearance: {locale: 'en', theme: 'dark'},
+                    appearance: {locale: 'ru', theme: 'dark'},
                     series: {type: 'dots'},
                     select: {zoom: false},
                     timeMultiplier: 1,
@@ -45,6 +47,8 @@ describe('plugins/yagr/utils', () => {
                 series: prepareSeries(DATA.graphs),
                 libraryConfig: {chart},
                 theme: 'dark',
+                tooltipTexts: TOOLTIP_TEXTS,
+                locale: 'ru',
             });
             expect(config.chart).toEqual(expected);
         });
@@ -149,6 +153,8 @@ describe('plugins/yagr/utils', () => {
                 series: prepareSeries(DATA.graphs),
                 libraryConfig,
                 theme: 'light',
+                tooltipTexts: TOOLTIP_TEXTS,
+                locale: 'en',
             });
 
             expect(config.plugins?.custom).toBe(plugin);

@@ -3,7 +3,7 @@
 import get from 'es-toolkit/compat/get';
 import Highcharts from 'highcharts';
 
-import {i18n} from '../../../../../i18n';
+import {i18n} from '../../../i18n';
 import {
     getTooltipPositioner,
     handleScroll,
@@ -138,47 +138,47 @@ function initHighchartsLangOptions() {
     Highcharts.setOptions({
         lang: {
             resetZoom: '⟲',
-            resetZoomTitle: i18n('highcharts', 'reset-zoom-title'),
+            resetZoomTitle: i18n('label_reset-zoom'),
             months: [
-                i18n('highcharts', 'January'),
-                i18n('highcharts', 'February'),
-                i18n('highcharts', 'March'),
-                i18n('highcharts', 'April'),
-                i18n('highcharts', 'May'),
-                i18n('highcharts', 'June'),
-                i18n('highcharts', 'July'),
-                i18n('highcharts', 'August'),
-                i18n('highcharts', 'September'),
-                i18n('highcharts', 'October'),
-                i18n('highcharts', 'November'),
-                i18n('highcharts', 'December'),
+                i18n('label_january'),
+                i18n('label_february'),
+                i18n('label_march'),
+                i18n('label_april'),
+                i18n('label_may'),
+                i18n('label_june'),
+                i18n('label_july'),
+                i18n('label_august'),
+                i18n('label_september'),
+                i18n('label_october'),
+                i18n('label_november'),
+                i18n('label_december'),
             ],
             shortMonths: [
-                i18n('highcharts', 'Jan'),
-                i18n('highcharts', 'Feb'),
-                i18n('highcharts', 'Mar'),
-                i18n('highcharts', 'Apr'),
-                i18n('highcharts', 'May'),
-                i18n('highcharts', 'Jun'),
-                i18n('highcharts', 'Jul'),
-                i18n('highcharts', 'Aug'),
-                i18n('highcharts', 'Sep'),
-                i18n('highcharts', 'Oct'),
-                i18n('highcharts', 'Nov'),
-                i18n('highcharts', 'Dec'),
+                i18n('label_january-short'),
+                i18n('label_february-short'),
+                i18n('label_march-short'),
+                i18n('label_april-short'),
+                i18n('label_may-short'),
+                i18n('label_june-short'),
+                i18n('label_july-short'),
+                i18n('label_august-short'),
+                i18n('label_september-short'),
+                i18n('label_october-short'),
+                i18n('label_november-short'),
+                i18n('label_december-short'),
             ],
             weekdays: [
-                i18n('highcharts', 'Sun'),
-                i18n('highcharts', 'Mon'),
-                i18n('highcharts', 'Tue'),
-                i18n('highcharts', 'Wed'),
-                i18n('highcharts', 'Thu'),
-                i18n('highcharts', 'Fri'),
-                i18n('highcharts', 'Sat'),
+                i18n('label_sunday'),
+                i18n('label_monday'),
+                i18n('label_tuesday'),
+                i18n('label_wednesday'),
+                i18n('label_thursday'),
+                i18n('label_friday'),
+                i18n('label_saturday'),
             ],
 
-            decimalPoint: i18n('highcharts', 'decimal-point'),
-            thousandsSep: i18n('highcharts', 'thousands-sep'),
+            decimalPoint: i18n('label_decimal-point'),
+            thousandsSep: i18n('label_thousands-separator'),
 
             numericSymbols: ['K', 'M', 'B', 'T', 'P', 'E'],
         },
@@ -201,8 +201,6 @@ function updateChartPositions() {
 }
 
 function initHighcharts({isMobile}) {
-    initHighchartsLangOptions();
-
     // https://github.com/highcharts/highcharts/issues/11494
     (function (H) {
         H.wrap(H.Tooltip.prototype, 'getLabel', function (proceed, ...rest) {

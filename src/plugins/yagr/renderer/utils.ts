@@ -1,11 +1,12 @@
 import {dateTime} from '@gravity-ui/date-utils';
 import {defaults} from '@gravity-ui/yagr';
 
-import {settings} from '../../../libs';
 import {merge} from '../../../utils/merge';
 import {YagrDataLabelsPlugin} from '../plugins/YagrDataLabelsPlugin';
+import type {DataLabelsConfig} from '../plugins/YagrDataLabelsPlugin';
 import type {
     MinimalValidConfig,
+    SupportedLocales,
     Yagr,
     YagrChartOptions,
     YagrConfig,
@@ -15,6 +16,7 @@ import type {
 } from '../types';
 
 import {getRenderTooltip} from './tooltip';
+import type {TooltipTexts} from './tooltip/types';
 
 const GRAPH_ID_PREFIX = 'chartkit-yagr-series';
 
@@ -26,6 +28,8 @@ type ShapeYagrConfigArgs = {
     series: YagrConfig['series'];
     libraryConfig: YagrWidgetData['libraryConfig'];
     theme: YagrTheme;
+    tooltipTexts: TooltipTexts;
+    locale: SupportedLocales;
     customTooltip?: boolean;
 };
 
@@ -206,19 +210,22 @@ export function prepareSeries(graphs: YagrGraph[]) {
 }
 
 export const shapeYagrConfig = (args: ShapeYagrConfigArgs): MinimalValidConfig => {
-    const {data, series, libraryConfig, theme} = args;
-    const config: MinimalValidConfig = {
+    const {data, series, libraryConfig, theme, tooltipTexts, locale} = args;
+    const appLocale = libraryConfig.chart?.appearance?.locale;
+    const config: MinimalValidConfig & DataLabelsConfig = {
         ...libraryConfig,
         timeline: data.timeline,
         series,
         plugins: {...libraryConfig.plugins, chartKitDataLabels: YagrDataLabelsPlugin},
+        // Set even when undefined: Yagr merges configs, so an omitted field would keep its old value.
+        chartKitNumberLang: typeof appLocale === 'string' ? appLocale : undefined,
     };
 
     const {timeZone} = data;
 
     const chart: YagrChartOptions = {
         appearance: {
-            locale: settings.get('lang'),
+            locale,
             theme,
         },
     };
@@ -228,8 +235,9 @@ export const shapeYagrConfig = (args: ShapeYagrConfigArgs): MinimalValidConfig =
     config.chart = chart;
 
     if (config.tooltip?.show) {
-        config.tooltip = config.tooltip || {};
-        config.tooltip.render = config.tooltip?.render || getRenderTooltip(data);
+        // A copy: a renderer left in the app's object would be reused with its old texts and data.
+        config.tooltip = {...config.tooltip};
+        config.tooltip.render = config.tooltip.render || getRenderTooltip(data, tooltipTexts);
 
         if (!config.tooltip.className) {
             // "className" property prevent default yagr styles adding

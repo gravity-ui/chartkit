@@ -1,6 +1,6 @@
 import React from 'react';
 
-import {i18n} from '../i18n';
+import {i18n} from '../i18n/errors';
 import {CHARTKIT_ERROR_CODE, ChartKitError, settings} from '../libs';
 import type {ChartKitProps, ChartKitRef, ChartKitType, ChartKitWidgetRef} from '../types';
 import {getRandomCKId, typedMemo} from '../utils';
@@ -21,17 +21,17 @@ const ChartKitComponent = <T extends ChartKitType>(props: ChartKitComponentProps
     const widgetRef = React.useRef<ChartKitWidgetRef | undefined>(undefined);
     const {instanceRef, id: propsId, type, isMobile, renderPluginLoader, ...restProps} = props;
 
+    const {t} = i18n.useTranslation();
     const ckId = React.useMemo(() => getRandomCKId(), []);
     const id = propsId || ckId;
 
-    const lang = settings.get('lang');
     const plugins = settings.get('plugins');
     const plugin = plugins.find((iteratedPlugin) => iteratedPlugin.type === type);
 
     if (!plugin) {
         throw new ChartKitError({
             code: CHARTKIT_ERROR_CODE.UNKNOWN_PLUGIN,
-            message: i18n('error', 'label_unknown-plugin', {type}),
+            message: t('label_unknown-plugin', {type}),
         });
     }
 
@@ -50,7 +50,7 @@ const ChartKitComponent = <T extends ChartKitType>(props: ChartKitComponentProps
     return (
         <React.Suspense fallback={<Loader renderPluginLoader={renderPluginLoader} />}>
             <div className={b({mobile: isMobile}, 'chartkit-theme_common')}>
-                <ChartComponent ref={widgetRef} id={id} lang={lang} {...restProps} />
+                <ChartComponent ref={widgetRef} id={id} {...restProps} />
             </div>
         </React.Suspense>
     );

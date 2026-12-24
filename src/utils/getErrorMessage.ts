@@ -1,7 +1,7 @@
-import {i18n} from '../i18n';
+import type {ErrorsTranslate} from '../i18n/errors';
 import type {ChartKitError} from '../libs';
 
-export function getErrorMessage(error: ChartKitError | Error) {
+export function getErrorMessage(error: ChartKitError | Error, t: ErrorsTranslate) {
     const code = 'code' in error && error.code;
-    return (error.message || code || i18n('error', 'label_unknown-error')).toString();
+    return (error.message || code || t('label_unknown-error')).toString();
 }

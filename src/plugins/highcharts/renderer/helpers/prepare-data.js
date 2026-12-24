@@ -1,7 +1,7 @@
 import {dateTime} from '@gravity-ui/date-utils';
 import arrayMin from 'es-toolkit/compat/min';
 
-import {i18n} from '../../../../i18n';
+import {i18n} from '../../../../i18n/errors';
 import {CHARTKIT_ERROR_CODE, ChartKitError} from '../../../../libs';
 
 import {DEFAULT_LINES_LIMIT} from './constants';
@@ -113,7 +113,7 @@ export function prepareData(data, options, holidays) {
     ) {
         throw new ChartKitError({
             code: CHARTKIT_ERROR_CODE.NO_DATA,
-            message: i18n('error', 'label_no-data'),
+            message: i18n('label_no-data'),
         });
     }
 

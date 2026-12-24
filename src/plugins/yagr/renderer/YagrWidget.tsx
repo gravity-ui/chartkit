@@ -3,7 +3,7 @@ import React from 'react';
 import YagrComponent, {YagrChartProps, YagrReactRef} from '@gravity-ui/yagr/react';
 import isEmpty from 'es-toolkit/compat/isEmpty';
 
-import {i18n} from '../../../i18n';
+import {i18n} from '../../../i18n/errors';
 import {CHARTKIT_ERROR_CODE, ChartKitError} from '../../../libs';
 import type {ChartKitWidgetRef} from '../../../types';
 import {Yagr, YagrWidgetProps} from '../types';
@@ -28,13 +28,14 @@ export const YagrWidget = React.forwardRef<ChartKitWidgetRef | undefined, YagrWi
             tooltip,
         } = props;
 
+        const {t} = i18n.useTranslation();
         const yagrRef = React.useRef<YagrReactRef>(null);
         const [yagr, setYagr] = React.useState<Yagr>();
 
         if (!data || isEmpty(data)) {
             throw new ChartKitError({
                 code: CHARTKIT_ERROR_CODE.NO_DATA,
-                message: i18n('error', 'label_no-data'),
+                message: t('label_no-data'),
             });
         }
 

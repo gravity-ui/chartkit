@@ -1,8 +1,8 @@
 /** Default options for Highcharts & Highstock */
 
-import {i18n} from '../../../../../i18n';
 import {block} from '../../../../../utils/cn';
 import {merge} from '../../../../../utils/merge';
+import {i18n} from '../../../i18n';
 
 import {getChartKitFormattedValue} from './utils';
 import LocalStorage from './utils/localStorage';
@@ -247,10 +247,7 @@ const options = {
             tooltip: {
                 headerFormat: getTooltipHeaderFormat('{series.name}', true),
                 pointFormat: getTooltipPointFormat([
-                    `({point.x}, {point.y}), ${i18n(
-                        'chartkit',
-                        'tooltip-point-format-size',
-                    )}: {point.z}`,
+                    `({point.x}, {point.y}), ${i18n('label_tooltip-size')}: {point.z}`,
                 ]),
             },
         },
