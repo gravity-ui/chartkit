@@ -32,7 +32,7 @@ export class HighchartsComponent extends React.PureComponent<Props, State> {
     };
 
     static getDerivedStateFromProps(nextProps: Props, prevState: State) {
-        // Applies the current global language: it may have changed since the last render.
+        // The global language may have changed since the last render.
         initHighchartsLangOptions();
 
         const isCurrentTooltipSplitted = get(prevState, 'options.tooltip.splitTooltip');

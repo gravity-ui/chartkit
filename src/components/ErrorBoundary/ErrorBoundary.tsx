@@ -15,7 +15,6 @@ type Props = {
 };
 
 type BoundaryProps = Props & {
-    /** `t` of the `ChartKitErrors` keyset in the language of the chart. */
     t: ErrorsTranslate;
 };
 
@@ -82,10 +81,7 @@ class ErrorBoundaryComponent extends React.Component<BoundaryProps, State> {
     };
 }
 
-/**
- * Catches the errors of a chart and shows their messages. An error without a message and a code gets
- * a fallback text in the language of the chart: a class cannot call the hook that gives it.
- */
+// A wrapper, because a class cannot call the hook.
 export function ErrorBoundary(props: Props) {
     const {t} = i18n.useTranslation();
 
