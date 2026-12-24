@@ -23,12 +23,6 @@ type State = {
     error?: ChartKitError | Error;
 };
 
-type Translation = {
-    error: ChartKitError | Error;
-    t: ErrorsTranslate;
-    translated: ChartKitError | Error;
-};
-
 class ErrorBoundaryComponent extends React.Component<BoundaryProps, State> {
     static getDerivedStateFromError(error: Error) {
         return {error};
@@ -37,10 +31,6 @@ class ErrorBoundaryComponent extends React.Component<BoundaryProps, State> {
     state: State = {
         error: undefined,
     };
-
-    // The error translated for the last rendered language, so `renderError` and `onError` get
-    // the same error object.
-    private translation?: Translation;
 
     componentDidUpdate(prevProps: Readonly<BoundaryProps>) {
         if (prevProps.data !== this.props.data) {
@@ -58,21 +48,23 @@ class ErrorBoundaryComponent extends React.Component<BoundaryProps, State> {
     }
 
     componentDidCatch() {
-        const error = this.getTranslatedError();
+        const {error} = this.state;
+        const {onError, t} = this.props;
 
         if (error) {
-            this.props.onError?.({error});
+            onError?.({error: translateChartKitError(error, t)});
         }
     }
 
     render() {
-        const error = this.getTranslatedError();
+        const {t, renderError, children} = this.props;
 
-        if (error) {
-            const message = getErrorMessage(error, this.props.t);
+        if (this.state.error) {
+            const error = translateChartKitError(this.state.error, t);
+            const message = getErrorMessage(error, t);
 
-            if (this.props.renderError) {
-                return this.props.renderError({
+            if (renderError) {
+                return renderError({
                     error,
                     message,
                     resetError: this.resetError,
@@ -82,7 +74,7 @@ class ErrorBoundaryComponent extends React.Component<BoundaryProps, State> {
             return <div>{message}</div>;
         }
 
-        return this.props.children;
+        return children;
     }
 
     resetError = () => {
@@ -90,21 +82,6 @@ class ErrorBoundaryComponent extends React.Component<BoundaryProps, State> {
             this.setState({error: undefined});
         }
     };
-
-    private getTranslatedError() {
-        const {error} = this.state;
-        const {t} = this.props;
-
-        if (!error) {
-            return undefined;
-        }
-
-        if (this.translation?.error !== error || this.translation.t !== t) {
-            this.translation = {error, t, translated: translateChartKitError(error, t)};
-        }
-
-        return this.translation.translated;
-    }
 }
 
 /**
