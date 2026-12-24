@@ -1,6 +1,16 @@
 # Localization
 
-ChartKit has a few built-in texts, such as the totals row of a tooltip, month names and error messages. They ship in English and Russian and follow the language of `@gravity-ui/uikit`, the same way uikit components do. You can switch the language, add your own one or change the built-in texts.
+ChartKit has a few built-in texts, such as the totals row of a tooltip and error messages. They ship in English and Russian and follow the language of `@gravity-ui/uikit`, the same way uikit components do. You can switch the language, add your own one or change the built-in texts.
+
+> **Error messages** follow the same language, both on the screen and in the error that `onError` and `renderError` receive. ChartKit's own messages, such as "No data", are in English and Russian; for invalid `gravity-charts` data, only some messages have a Russian translation and the rest are in English. Error messages are not part of `ChartKitKeysets` and `ChartKitPartialKeysets` and cannot be overridden; to show your own text, use `renderError` and check `error.code`. A message missing in both the chosen and the fallback language is shown in English.
+
+> **Number formatting** does not follow this language. It depends on the plugin:
+>
+> - `indicator` uses `numberFormat.lang`, else the `lang` of the ChartKit settings.
+> - Yagr data labels use `dataLabels.format.lang`, else a string `libraryConfig.chart.appearance.locale`, else the `lang` of the ChartKit settings.
+> - `gravity-charts` uses the `lang` of the number format, else `formats.number.lang` of the chart data, else `'ru'`. See [Number language](https://gravity-ui.github.io/charts/pages/guides/value-formatting.html#number-language) in the charts guide.
+>
+> The `lang` of the ChartKit settings is `'en'` until you call `settings.set({lang})`; a provider or `configure()` does not change it. When you choose the language with a provider, call `settings.set({lang})` as well to format the numbers of `indicator` and Yagr data labels in the same language.
 
 ## Choose the language
 
@@ -21,7 +31,7 @@ Without a language on a provider, the chart uses the global language of uikit, E
 import {settings} from '@gravity-ui/chartkit';
 import {configure} from '@gravity-ui/uikit';
 
-settings.set({lang: 'ru'}); // 'en' or 'ru'; also sets the language of numbers, see below
+settings.set({lang: 'ru'}); // 'en' or 'ru'; also the language of numbers in `indicator` and Yagr data labels
 configure({lang: 'ru'}); // any language
 ```
 
@@ -40,10 +50,6 @@ import type {ChartKitPartialKeysets} from '@gravity-ui/chartkit';
 import {addLanguageKeysets} from '@gravity-ui/uikit/i18n';
 
 addLanguageKeysets<ChartKitPartialKeysets>('es', {
-  ChartKitHighcharts: {
-    'label_reset-zoom': 'Restablecer zoom',
-    'label_tooltip-sum': 'Suma',
-  },
   ChartKitYagr: {
     'label_tooltip-sum': 'Suma',
     'label_tooltip-rest': 'Resto',
@@ -75,72 +81,9 @@ addLanguageKeysets<Pick<ChartKitKeysets, 'ChartKitYagr'>>('en', {
 ```
 
 - The call replaces the whole keyset for that language, so list every key, not only the changed ones.
-- Make the call after the plugin entry (`@gravity-ui/chartkit/yagr` or `@gravity-ui/chartkit/highcharts`) is imported: the entry registers its own texts when it loads, and the latest registration wins. Importing the entry in the same module, as above, is enough.
-
-## Built-in texts
-
-These are the keysets and keys with their English texts. `ChartKitHighcharts` is registered by `@gravity-ui/chartkit/highcharts`, `ChartKitYagr` by `@gravity-ui/chartkit/yagr`.
-
-```ts
-{
-  ChartKitHighcharts: {
-    // Title of the reset zoom button
-    'label_reset-zoom': 'Reset zoom',
-    // Months
-    label_january: 'January',
-    label_february: 'February',
-    label_march: 'March',
-    label_april: 'April',
-    label_may: 'May',
-    label_june: 'June',
-    label_july: 'July',
-    label_august: 'August',
-    label_september: 'September',
-    label_october: 'October',
-    label_november: 'November',
-    label_december: 'December',
-    // Short months
-    'label_january-short': 'Jan',
-    'label_february-short': 'Feb',
-    'label_march-short': 'Mar',
-    'label_april-short': 'Apr',
-    'label_may-short': 'May',
-    'label_june-short': 'Jun',
-    'label_july-short': 'Jul',
-    'label_august-short': 'Aug',
-    'label_september-short': 'Sep',
-    'label_october-short': 'Oct',
-    'label_november-short': 'Nov',
-    'label_december-short': 'Dec',
-    // Weekdays
-    label_sunday: 'Sun',
-    label_monday: 'Mon',
-    label_tuesday: 'Tue',
-    label_wednesday: 'Wed',
-    label_thursday: 'Thu',
-    label_friday: 'Fri',
-    label_saturday: 'Sat',
-    // Separators of the numbers that Highcharts formats itself; the thousands separator is a space
-    'label_decimal-point': '.',
-    'label_thousands-separator': ' ',
-    // Tooltip: the sum of the values, the values that do not fit, the size of a bubble
-    'label_tooltip-sum': 'Sum',
-    'label_tooltip-rest': 'Rest',
-    'label_tooltip-size': 'Size',
-  },
-  ChartKitYagr: {
-    // Tooltip: the sum of the values, the values that do not fit
-    'label_tooltip-sum': 'Sum',
-    'label_tooltip-rest': 'Rest',
-  },
-}
-```
+- Make the call after the plugin entry (`@gravity-ui/chartkit/yagr`) is imported: the entry registers its own texts when it loads, and the latest registration wins. Importing the entry in the same module, as above, is enough.
 
 ## Plugin specifics
-
-### Highcharts
-
-Month and weekday names, number separators and the reset zoom title are global options of Highcharts: it cannot set them per chart. When charts in different languages share a page, the chart rendered last sets these texts for all of them. The tooltip texts belong to each chart.
 
 ### Yagr
 
@@ -162,20 +105,6 @@ addLanguageKeysets<PartialKeysets>('es', {
 ```
 
 The keys are listed in the [charts localization guide](https://gravity-ui.github.io/charts/pages/guides/localization.html). `@gravity-ui/charts` registers its English and Russian texts when it loads. A bundler may load it only with the first `gravity-charts` chart, and then it replaces the English or Russian texts you registered before that. Texts of other languages are not affected.
-
-## Error messages
-
-The messages of ChartKit errors, such as "No data", follow the language of the chart too, both on the screen and in the error that `onError` and `renderError` receive. They are not part of `ChartKitKeysets` and are not meant to be overridden; a message missing in both the chosen and the fallback language is shown in English. To show your own text, use `renderError` and check `error.code`.
-
-## Number formatting
-
-Number formatting does not follow the language of the provider:
-
-- `indicator` uses `numberFormat.lang`, else the `lang` of the ChartKit settings.
-- Yagr data labels use `dataLabels.format.lang`, else a string `libraryConfig.chart.appearance.locale`, else the `lang` of the ChartKit settings.
-- The numbers that ChartKit formats for Highcharts, such as tooltip values, always use the Russian format.
-
-The `lang` of the settings is `'en'` until you call `settings.set({lang})`; `configure()` does not change it. When you choose the language with a provider, call `settings.set({lang})` as well to format the numbers of `indicator` and Yagr data labels in the same language.
 
 ## One module format per process
 

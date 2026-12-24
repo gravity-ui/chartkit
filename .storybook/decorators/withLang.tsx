@@ -13,8 +13,6 @@ const setDateUtilsLocale = async (lang: string) => {
 
 export const withLang: Decorator = (Story, context) => {
     const lang = context.globals.lang;
-    // The texts follow the `lang` of the uikit Provider (preview.tsx); the settings still give the
-    // language of numbers.
     chartkitSettings.set({lang});
     setDateUtilsLocale(lang);
     configure({lang: lang as Lang});
