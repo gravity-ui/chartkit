@@ -1,5 +1,24 @@
 # Changelog
 
+## [9.1.0](https://github.com/gravity-ui/chartkit/compare/v9.0.0...v9.1.0) (2026-12-24)
+
+
+### Features
+
+* **deps:** Update `@gravity-ui/charts` `2.0.0` -&gt; `2.2.0` ([#990](https://github.com/gravity-ui/chartkit/issues/990)) ([9999792](https://github.com/gravity-ui/chartkit/commit/9999792032ada966681a8907842f4061585faec3))
+* **i18n:** take the chart texts from the uikit dictionaries ([#991](https://github.com/gravity-ui/chartkit/issues/991)) ([1058e93](https://github.com/gravity-ui/chartkit/commit/1058e93b0a4e7f9bdebf7bf6fd1057bcfb93cc0a))
+* **indicator:** add secondary values and number formatting ([#969](https://github.com/gravity-ui/chartkit/issues/969)) ([860e627](https://github.com/gravity-ui/chartkit/commit/860e627c7c95fc581030b949332d76372dd5e9c4))
+* **Yagr:** add prepared point labels ([#968](https://github.com/gravity-ui/chartkit/issues/968)) ([53fe854](https://github.com/gravity-ui/chartkit/commit/53fe8545cf087ce4af5754a83e1b4a9d0bee03bb))
+
+
+### Bug Fixes
+
+* configure trusted publishing ([#981](https://github.com/gravity-ui/chartkit/issues/981)) ([ed4314d](https://github.com/gravity-ui/chartkit/commit/ed4314d29bade7cae5655b74b3f3abbb445461ca))
+* **indicator:** handle empty data before normalization ([c12c03a](https://github.com/gravity-ui/chartkit/commit/c12c03af0ddb2932d949e5a7a6a74f6467c7c303))
+* **indicator:** reduce spacing below the primary value ([#983](https://github.com/gravity-ui/chartkit/issues/983)) ([b977d08](https://github.com/gravity-ui/chartkit/commit/b977d081457225bab17426be802e2970096f1bc4))
+* **indicator:** restore the no-data state for empty objects ([#976](https://github.com/gravity-ui/chartkit/issues/976)) ([c12c03a](https://github.com/gravity-ui/chartkit/commit/c12c03af0ddb2932d949e5a7a6a74f6467c7c303))
+* **SplitTooltip:** keep the main pane from collapsing on layout changes ([#963](https://github.com/gravity-ui/chartkit/issues/963)) ([58fdf7d](https://github.com/gravity-ui/chartkit/commit/58fdf7d124b9db5f2207245cd8b0b25fbd6a4cef))
+
 ## [9.0.0](https://github.com/gravity-ui/chartkit/compare/v8.12.0...v9.0.0) (2026-11-06)
 
 
