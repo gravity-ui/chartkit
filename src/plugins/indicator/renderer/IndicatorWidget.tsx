@@ -3,8 +3,8 @@ import React from 'react';
 import isEmpty from 'es-toolkit/compat/isEmpty';
 
 import {CHARTKIT_SCROLLABLE_NODE_CLASSNAME} from '../../../constants';
-import {createChartKitError} from '../../../i18n/errors';
-import {CHARTKIT_ERROR_CODE} from '../../../libs';
+import {i18n} from '../../../i18n/errors';
+import {CHARTKIT_ERROR_CODE, ChartKitError} from '../../../libs';
 import type {ChartKitProps, ChartKitWidgetRef} from '../../../types';
 import {getChartPerformanceDuration, getRandomCKId, markChartPerformance} from '../../../utils';
 import {block} from '../../../utils/cn';
@@ -25,13 +25,17 @@ export const IndicatorWidget = React.forwardRef<
     const {onLoad, formatNumber, data: config, id, onRender} = props;
     const {data = [], defaultColor} = config;
 
-    const normalizedData = React.useMemo(() => {
-        if (isEmpty(config.data)) {
-            throw createChartKitError(CHARTKIT_ERROR_CODE.NO_DATA, 'label_no-data');
-        }
+    const {t} = i18n.useTranslation();
 
-        return normalizeIndicatorData(config).data ?? [];
-    }, [config]);
+    // Outside the memo below: `t` changes on every `configure()` call.
+    if (isEmpty(config.data)) {
+        throw new ChartKitError({
+            code: CHARTKIT_ERROR_CODE.NO_DATA,
+            message: t('label_no-data'),
+        });
+    }
+
+    const normalizedData = React.useMemo(() => normalizeIndicatorData(config).data ?? [], [config]);
 
     const generatedId = React.useMemo(
         () => `${id}_${getRandomCKId()}`,

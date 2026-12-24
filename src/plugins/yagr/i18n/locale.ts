@@ -12,7 +12,7 @@ function isYagrLocale(lang: string): lang is SupportedLocales {
  * Yagr has only `ru` and `en` and throws on any other locale string, so for another language it is
  * the fallback language when Yagr has it, else `en`.
  */
-export function getYagrLocale({
+function getYagrLocale({
     lang,
     fallbackLang,
 }: {

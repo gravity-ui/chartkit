@@ -21,6 +21,8 @@ const HighcharsReactWithSplitPane = withSplitPane(HighchartsReact);
 type Props = ChartKitProps<'highcharts'> & {
     /** Texts in the language of the chart, from `useHighchartsTexts`. */
     texts: HighchartsTexts;
+    /** Message of the no-data error in the language of the chart. */
+    noDataMessage: string;
 };
 
 type State = {
@@ -75,6 +77,7 @@ export class HighchartsComponent extends React.PureComponent<Props, State> {
                 comments,
                 isMobile,
                 tooltipTexts: nextProps.texts.tooltip,
+                noDataMessage: nextProps.noDataMessage,
             });
 
             return {

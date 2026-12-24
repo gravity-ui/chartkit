@@ -2,7 +2,7 @@
 
 ChartKit has a few built-in texts, such as the totals row of a tooltip and error messages. They ship in English and Russian and follow the language of `@gravity-ui/uikit`, the same way uikit components do. You can switch the language, add your own one or change the built-in texts.
 
-> **Error messages** follow the same language, both on the screen and in the error that `onError` and `renderError` receive. ChartKit's own messages, such as "No data", are in English and Russian; for invalid `gravity-charts` data, only some messages have a Russian translation and the rest are in English. Error messages are not part of `ChartKitKeysets` and `ChartKitPartialKeysets` and cannot be overridden; to show your own text, use `renderError` and check `error.code`. A message missing in both the chosen and the fallback language is shown in English.
+> **Error messages** follow the language of the chart at the moment the error occurs, both on the screen and in the error that `onError` and `renderError` receive. ChartKit's own messages, such as "No data", are in English and Russian; for invalid `gravity-charts` data, only some messages have a Russian translation and the rest are in English. Error messages are not part of `ChartKitKeysets` and `ChartKitPartialKeysets` and cannot be overridden; to show your own text, use `renderError` and check `error.code`.
 
 > **Number formatting** does not follow this language. It depends on the plugin:
 >

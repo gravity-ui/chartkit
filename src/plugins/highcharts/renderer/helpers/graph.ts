@@ -25,17 +25,27 @@ type GetGraphArgs = {
     isMobile?: boolean;
     /** Tooltip texts in the language of the chart. */
     tooltipTexts: HighchartsTooltipTexts;
+    /** Message of the no-data error in the language of the chart. */
+    noDataMessage: string;
 };
 
 let highchartsInitialized = false;
 
-function getGraph({options, data, comments, isMobile, holidays, tooltipTexts}: GetGraphArgs) {
+function getGraph({
+    options,
+    data,
+    comments,
+    isMobile,
+    holidays,
+    tooltipTexts,
+    noDataMessage,
+}: GetGraphArgs) {
     if (!highchartsInitialized) {
         highchartsInitialized = true;
         initHighcharts({isMobile});
     }
 
-    prepareData(data, options, holidays);
+    prepareData(data, options, holidays, noDataMessage);
 
     return {
         config: {

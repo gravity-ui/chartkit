@@ -1,6 +1,6 @@
 import React from 'react';
 
-import {i18n, translateChartKitError} from '../../i18n/errors';
+import {i18n} from '../../i18n/errors';
 import type {ErrorsTranslate} from '../../i18n/errors';
 import type {ChartKitError} from '../../libs';
 import {CHARTKIT_ERROR_CODE} from '../../libs';
@@ -49,22 +49,20 @@ class ErrorBoundaryComponent extends React.Component<BoundaryProps, State> {
 
     componentDidCatch() {
         const {error} = this.state;
-        const {onError, t} = this.props;
 
         if (error) {
-            onError?.({error: translateChartKitError(error, t)});
+            this.props.onError?.({error});
         }
     }
 
     render() {
-        const {t, renderError, children} = this.props;
+        const {error} = this.state;
 
-        if (this.state.error) {
-            const error = translateChartKitError(this.state.error, t);
-            const message = getErrorMessage(error, t);
+        if (error) {
+            const message = getErrorMessage(error, this.props.t);
 
-            if (renderError) {
-                return renderError({
+            if (this.props.renderError) {
+                return this.props.renderError({
                     error,
                     message,
                     resetError: this.resetError,
@@ -74,7 +72,7 @@ class ErrorBoundaryComponent extends React.Component<BoundaryProps, State> {
             return <div>{message}</div>;
         }
 
-        return children;
+        return this.props.children;
     }
 
     resetError = () => {
@@ -85,8 +83,8 @@ class ErrorBoundaryComponent extends React.Component<BoundaryProps, State> {
 }
 
 /**
- * Catches the errors of a chart and shows them in the language of the chart's React context:
- * the messages of ChartKit and its plugins are translated here, in one place.
+ * Catches the errors of a chart and shows their messages. An error without a message and a code gets
+ * a fallback text in the language of the chart: a class cannot call the hook that gives it.
  */
 export function ErrorBoundary(props: Props) {
     const {t} = i18n.useTranslation();

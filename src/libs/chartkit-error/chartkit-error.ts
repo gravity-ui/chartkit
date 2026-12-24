@@ -2,10 +2,6 @@ export type ChartKitErrorArgs = {
     code?: number | string;
     originalError?: Error;
     message?: string;
-    /** Key of the message in a translation keyset, so the message can be translated later. */
-    messageKey?: string;
-    /** Parameters of the message referenced by `messageKey`. */
-    messageParams?: Record<string, unknown>;
 };
 
 export const CHARTKIT_ERROR_CODE = {
@@ -19,21 +15,15 @@ export const CHARTKIT_ERROR_CODE = {
 export class ChartKitError extends Error {
     readonly code: number | string;
     readonly isCustomError = true;
-    readonly messageKey?: string;
-    readonly messageParams?: Record<string, unknown>;
 
     constructor({
         originalError,
         message,
         code = CHARTKIT_ERROR_CODE.UNKNOWN,
-        messageKey,
-        messageParams,
     }: ChartKitErrorArgs = {}) {
         super(message);
 
         this.code = code;
-        this.messageKey = messageKey;
-        this.messageParams = messageParams;
 
         if (originalError) {
             this.name = originalError.name;
