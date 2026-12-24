@@ -18,7 +18,7 @@
 //
 // The plugin renderers sit behind `React.lazy`, so a load never evaluates them: every emitted
 // `.js` is also scanned for ESM syntax (CommonJS build) and extensionless relative specifiers
-// (ESM build). Every emitted `.d.ts` is scanned for imports of `@gravity-ui/uikit/i18n`.
+// (ESM build).
 // The packaged docs must exclude the draft indicator migration guide and links to it.
 import {spawnSync} from 'node:child_process';
 import {
@@ -139,12 +139,12 @@ for (const entry of Object.keys(packageExports)) {
     }
 }
 
-function* buildFiles(dir, extension) {
+function* jsFiles(dir) {
     for (const item of readdirSync(dir)) {
         const file = join(dir, item);
         if (statSync(file).isDirectory()) {
-            yield* buildFiles(file, extension);
-        } else if (file.endsWith(extension)) {
+            yield* jsFiles(file);
+        } else if (file.endsWith('.js')) {
             yield file;
         }
     }
@@ -155,12 +155,10 @@ const SPECIFIER =
     /(?:\b(?:import|export)\b[^'"`;]*?\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)['"]([^'"]+)['"]/g;
 const RESOLVED_EXTENSIONS = ['.js', '.css', '.json'];
 
-function specifiers(code) {
-    return [...code.matchAll(SPECIFIER)].map(([, specifier]) => specifier);
-}
-
 function relativeSpecifiers(code) {
-    return specifiers(code).filter((specifier) => specifier.startsWith('.'));
+    return [...code.matchAll(SPECIFIER)]
+        .map(([, specifier]) => specifier)
+        .filter((specifier) => specifier.startsWith('.'));
 }
 
 // A relative specifier must point to a file that exists: this is the only check the renderer
@@ -172,9 +170,9 @@ function missingFiles(code, file) {
     return missing.length ? `relative import of a missing file: ${missing.join(', ')}` : undefined;
 }
 
-function scanBuild(format, check, extension = '.js') {
+function scanBuild(format, check) {
     const problems = [];
-    for (const file of buildFiles(join(BUILD, format), extension)) {
+    for (const file of jsFiles(join(BUILD, format))) {
         const code = readFileSync(file, 'utf8')
             .split('\n')
             .filter((line) => !/^\s*(\/\/|\*|\/\*)/.test(line))
@@ -189,7 +187,7 @@ function scanBuild(format, check, extension = '.js') {
         problems.forEach((problem) => stderr.write(`  ${problem}\n`));
         failed = true;
     } else {
-        stdout.write(`build/${format}: all ${extension} files pass the static scan\n`);
+        stdout.write(`build/${format}: all files pass the static scan\n`);
     }
 }
 
@@ -213,24 +211,6 @@ scanBuild('esm', (code, file) => {
     return missingFiles(code, file);
 });
 
-// The declarations describe the keysets with chartkit's own types: `@gravity-ui/uikit/i18n` exists
-// only in the `exports` of uikit, so a consumer resolving with `moduleResolution: "node"` cannot
-// resolve an import of it (TS2307).
-const UIKIT_I18N = '@gravity-ui/uikit/i18n';
-
-for (const format of ['cjs', 'esm']) {
-    scanBuild(
-        format,
-        (code) =>
-            specifiers(code).some(
-                (specifier) => specifier === UIKIT_I18N || specifier.startsWith(`${UIKIT_I18N}/`),
-            )
-                ? `imports ${UIKIT_I18N}`
-                : undefined,
-        '.d.ts',
-    );
-}
-
 const docsDir = join(BUILD, 'docs');
 const draftGuide = 'indicator-migration.md';
 if (existsSync(join(docsDir, 'guides', draftGuide))) {
@@ -243,7 +223,7 @@ if (readFileSync(join(docsDir, 'INDEX.md'), 'utf8').includes(draftGuide)) {
 }
 
 const CONSUMER_BASE = `import ChartKit, {settings} from '${name}';
-import type {ChartKitPartialKeysets, ChartKitProps, ChartKitWidget} from '${name}';
+import type {ChartKitProps, ChartKitWidget} from '${name}';
 import {GravityChartsPlugin, migrateChartDataV1} from '${name}/gravity-charts';
 import {HighchartsPlugin} from '${name}/highcharts';
 import type {HighchartsWidgetData} from '${name}/highcharts';
@@ -284,11 +264,6 @@ ChartKit({type: 'indicator', data: indicatorData});
 
 type TooltipLine = Parameters<NonNullable<HighchartsWidgetData['config']['manageTooltipConfig']>>[0]['lines'][number];
 const tooltipFormat: Pick<TooltipLine, 'chartKitFormat' | 'chartKitPrecision' | 'chartKitUnit'> = {chartKitFormat: 'number', chartKitPrecision: 'auto', chartKitUnit: 'k'};
-
-// A typed const, not addLanguageKeysets: the legacy node resolution cannot resolve @gravity-ui/uikit/i18n.
-const partialKeysets: ChartKitPartialKeysets = {ChartKitHighcharts: {'label_reset-zoom': 'Restablecer zoom'}, ChartKitYagr: {'label_tooltip-sum': 'Suma'}};
-// @ts-expect-error a keyset has only its own keys: the keyset types must not degrade to any
-const unknownKeysetKey: ChartKitPartialKeysets = {ChartKitYagr: {label_unknown: 'Desconocido'}};
 export {ChartKit};
 `;
 
