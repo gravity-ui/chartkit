@@ -1,8 +1,6 @@
 import {configure} from '@gravity-ui/uikit';
 
-import {renderInLang} from '../../../i18n/__tests__/utils';
 import {settings} from '../../../libs';
-import {useYagrLocale} from '../i18n/locale';
 import {YagrDataLabelsPlugin as createDataLabelsPlugin} from '../plugins/YagrDataLabelsPlugin';
 import {prepareSeries, shapeYagrConfig} from '../renderer/utils';
 import type {SupportedLocales, Yagr, YagrGraph, YagrWidgetData} from '../types';
@@ -336,7 +334,7 @@ describe('YagrDataLabelsPlugin', () => {
         });
 
         test('does not follow the language of the chart', () => {
-            const {text, chart} = drawText({locale: renderInLang(useYagrLocale, 'ru')});
+            const {text, chart} = drawText({locale: 'ru'});
 
             expect(chart.config.chart.appearance?.locale).toBe('ru');
             expect(text).toBe('20.00');
