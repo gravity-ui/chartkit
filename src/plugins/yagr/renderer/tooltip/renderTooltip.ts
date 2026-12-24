@@ -1,10 +1,9 @@
 import {dateTime} from '@gravity-ui/date-utils';
 
-import type {YagrTooltipTexts} from '../../i18n/texts';
 import type {TooltipRenderOptions, TooltipRow, ValueFormatter, YagrWidgetData} from '../../types';
 
 import {formatTooltip} from './tooltip';
-import type {TooltipData, TooltipLine} from './types';
+import type {TooltipData, TooltipLine, TooltipTexts} from './types';
 
 const calcOption = <T>(d: T | {[key in string]: T} | undefined) => {
     return typeof d === 'object' && d !== null
@@ -23,10 +22,9 @@ const getSeriesColorProperty = ({data, rowId}: {data: TooltipRenderOptions; rowI
  * Default tooltip renderer.
  * Adapter between native Yagr tooltip config and ChartKit
  * tooltip renderer.
- * `texts` are in the language of the chart, resolved during render.
  */
 export const getRenderTooltip =
-    (userData: YagrWidgetData['data'], texts: YagrTooltipTexts) => (data: TooltipRenderOptions) => {
+    (userData: YagrWidgetData['data'], texts: TooltipTexts) => (data: TooltipRenderOptions) => {
         const {timeZone} = userData;
         const cfg = data.yagr.config;
         const timeMultiplier = cfg.chart.timeMultiplier || 1;

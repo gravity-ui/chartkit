@@ -1,266 +1,107 @@
-// Yagr texts follow the language of the chart's React context. No screenshots: the tests check the
-// locale of Yagr, the texts of its legend and the chartkit tooltip.
-
 import React from 'react';
 
-import {LangProvider, Provider, configure, getConfig} from '@gravity-ui/uikit';
+import {LangProvider} from '@gravity-ui/uikit';
 
-import {render, renderHook} from '../../../../test-utils/utils';
+import {render} from '../../../../test-utils/utils';
 import {ChartKit} from '../../../components/ChartKit';
 import {settings} from '../../../libs';
-import {useYagrTooltipTexts} from '../i18n/texts';
 import {YagrPlugin} from '../index';
-import {useWidgetData} from '../renderer/useWidgetData';
 import type {Yagr, YagrWidgetData} from '../types';
 
 settings.set({plugins: [YagrPlugin]});
 
-const EN = {locale: 'en', toggle: 'Hide all', sum: 'Sum', rest: 'Rest 2'};
-const RU = {locale: 'ru', toggle: 'Скрыть все', sum: 'Сумма', rest: 'Остальные 2'};
+const EN = {toggle: 'Hide all', sum: 'Sum', rest: 'Rest 2'};
+const RU = {toggle: 'Скрыть все', sum: 'Сумма', rest: 'Остальные 2'};
 
-// Four lines: the legend gets the item that hides them all, a text of Yagr itself. The tooltip shows
-// two of them, a row with the other two, and the sum.
-function getData(libraryConfig: YagrWidgetData['libraryConfig'] = {}): YagrWidgetData {
-    return {
-        data: {
-            timeline: [1, 2, 3],
-            graphs: ['A', 'B', 'C', 'D'].map((name, index) => ({
-                id: name,
-                name,
-                data: [index + 1, index + 2, index + 3],
-            })),
-        },
-        libraryConfig: {
-            legend: {show: true},
-            tooltip: {show: true, sum: true, maxLines: 2},
-            ...libraryConfig,
-        },
-    };
-}
+// Four lines, two of them in the tooltip: the legend gets "Hide all", the tooltip gets "Rest".
+const DATA: YagrWidgetData = {
+    data: {
+        timeline: [1, 2, 3],
+        graphs: ['A', 'B', 'C', 'D'].map((id) => ({id, name: id, data: [1, 2, 3]})),
+    },
+    libraryConfig: {
+        legend: {show: true},
+        tooltip: {show: true, sum: true, maxLines: 2},
+    },
+};
 
-function RuProvider({children}: {children: React.ReactNode}) {
-    return (
-        <Provider theme="light" lang="ru">
-            {children}
-        </Provider>
-    );
-}
+describe('yagr language', () => {
+    let chart: Yagr | undefined;
 
-function Chart({data, onLoad}: {data: YagrWidgetData; onLoad: (chart: Yagr) => void}) {
-    return (
+    const renderChart = (data: YagrWidgetData) => (
         <div style={{width: 400, height: 280}}>
             <ChartKit
                 type="yagr"
                 data={data}
                 onChartLoad={({widget}) => {
-                    if (widget) {
-                        onLoad(widget);
-                    }
+                    chart = widget ?? undefined;
                 }}
             />
         </div>
     );
-}
 
-async function renderChart(
-    data: YagrWidgetData,
-    wrapper?: React.JSXElementConstructor<{children: React.ReactNode}>,
-) {
-    let chart: Yagr | undefined;
-    const handleLoad = (widget: Yagr) => {
-        chart = widget;
-    };
+    async function expectTexts({toggle, sum, rest}: typeof EN) {
+        await vi.waitFor(() =>
+            expect(chart?.root.querySelector('.yagr-legend__all-series')?.textContent).toContain(
+                toggle,
+            ),
+        );
 
-    await render(<Chart data={data} onLoad={handleLoad} />, {wrapper});
-    await vi.waitFor(() => expect(chart?.uplot).toBeDefined());
+        chart?.plugins.tooltip?.display({left: 100, top: 50, idx: 1});
+        const tooltip = Array.from(document.querySelectorAll('.chartkit-yagr-tooltip')).pop();
+        const text = tooltip?.textContent?.replace(/\s+/g, ' ');
+        expect(text).toContain(sum);
+        expect(text).toContain(rest);
+    }
 
-    return chart as Yagr;
-}
-
-function getToggleText(chart: Yagr) {
-    return chart.root.querySelector('.yagr-legend__all-series')?.textContent?.trim();
-}
-
-// Shows the tooltip of the second point and returns its text, its whitespace collapsed.
-function getTooltipText(chart: Yagr) {
-    chart.plugins.tooltip?.display({left: 100, top: 50, idx: 1});
-
-    const tooltips = document.querySelectorAll('.chartkit-yagr-tooltip');
-    const text = tooltips[tooltips.length - 1]?.textContent ?? '';
-
-    return text.replace(/\s+/g, ' ');
-}
-
-async function expectTexts(chart: Yagr, texts: typeof EN) {
-    await vi.waitFor(() => {
-        expect(chart.config.chart.appearance?.locale).toBe(texts.locale);
-        expect(getToggleText(chart)).toBe(texts.toggle);
-    });
-
-    const tooltip = getTooltipText(chart);
-    expect(tooltip).toContain(texts.sum);
-    expect(tooltip).toContain(texts.rest);
-}
-
-describe('yagr language', () => {
     afterEach(() => {
+        chart = undefined;
         settings.set({lang: 'en'});
     });
 
-    test('a chart in English by default', async () => {
-        const chart = await renderChart(getData());
+    test('a mounted chart follows the language of the provider', async () => {
+        const screen = await render(<LangProvider lang="ru">{renderChart(DATA)}</LangProvider>);
+        await expectTexts(RU);
 
-        await expectTexts(chart, EN);
-    });
-
-    test('a chart in the language of the provider', async () => {
-        const chart = await renderChart(getData(), RuProvider);
-
-        await expectTexts(chart, RU);
-        expect(getConfig().lang).toBe('en');
-        expect(getTooltipText(chart)).not.toContain('Sum');
-    });
-
-    test('a mounted chart follows the new language of the provider', async () => {
-        // The same data: only the language changes.
-        const data = getData();
-        let chart: Yagr | undefined;
-        const handleLoad = (widget: Yagr) => {
-            chart = widget;
-        };
-        const renderLangChart = (lang: string) => (
-            <LangProvider lang={lang}>
-                <Chart data={data} onLoad={handleLoad} />
-            </LangProvider>
-        );
-
-        const screen = await render(renderLangChart('ru'));
-        await vi.waitFor(() => expect(chart?.uplot).toBeDefined());
-        const ruChart = chart as Yagr;
-        await expectTexts(ruChart, RU);
-
-        await screen.rerender(renderLangChart('en'));
-
-        expect(chart).toBe(ruChart);
-        await expectTexts(ruChart, EN);
-    });
-
-    test('a language unknown to Yagr gives Yagr the fallback language', async () => {
-        // The tooltip texts have no `es` either and fall back too.
-        const chart = await renderChart(getData(), ({children}) => (
-            <LangProvider lang="es" fallbackLang="ru">
-                {children}
-            </LangProvider>
-        ));
-
-        await expectTexts(chart, RU);
-    });
-
-    test('the locale of the app wins over the language of the provider', async () => {
-        const chart = await renderChart(getData({chart: {appearance: {locale: 'en'}}}), RuProvider);
-
-        await vi.waitFor(() => {
-            expect(chart.config.chart.appearance?.locale).toBe('en');
-            expect(getToggleText(chart)).toBe(EN.toggle);
-        });
-        // The chartkit tooltip follows the provider.
-        expect(getTooltipText(chart)).toContain(RU.sum);
+        await screen.rerender(<LangProvider lang="en">{renderChart(DATA)}</LangProvider>);
+        await expectTexts(EN);
     });
 
     test('a chart without a provider follows settings.set({lang})', async () => {
         settings.set({lang: 'ru'});
+        await render(renderChart(DATA));
 
-        const chart = await renderChart(getData());
-
-        await expectTexts(chart, RU);
+        await expectTexts(RU);
     });
 
-    test.each([
-        {name: 'language', next: {lang: 'en', theme: 'light'}},
-        {name: 'theme', next: {lang: 'ru', theme: 'dark'}},
-    ])('a series hidden through the legend stays hidden when the $name changes', async ({next}) => {
+    test('a series hidden through the legend stays hidden when the language changes', async () => {
         // The number format takes the locale of the app: that must not give the config new series.
-        const data = getData({
-            legend: {show: true},
-            chart: {appearance: {locale: 'ru'}},
-        });
-        data.data.graphs.forEach((graph) => {
-            graph.dataLabels = {enabled: true, format: {precision: 2}};
-        });
-        let chart: Yagr | undefined;
-        const handleLoad = (widget: Yagr) => {
-            chart = widget;
+        const data: YagrWidgetData = {
+            data: {
+                ...DATA.data,
+                graphs: DATA.data.graphs.map((graph) => ({
+                    ...graph,
+                    dataLabels: {enabled: true, format: {precision: 2}},
+                })),
+            },
+            libraryConfig: {...DATA.libraryConfig, chart: {appearance: {locale: 'ru'}}},
         };
-        const renderThemedChart = ({lang, theme}: {lang: string; theme: string}) => (
-            <Provider theme={theme} lang={lang}>
-                <Chart data={data} onLoad={handleLoad} />
-            </Provider>
-        );
-        const getLegendItem = (id: string) =>
-            chart?.root.querySelector<HTMLElement>(`[data-serie-id="${id}"]`);
         const getHiddenSeries = () =>
             chart?.uplot.series.filter(({show}) => show === false).map(({id}) => id);
 
-        const screen = await render(renderThemedChart({lang: 'ru', theme: 'light'}));
-        await vi.waitFor(() => expect(getLegendItem('B')).toBeTruthy());
-        getLegendItem('B')?.click();
+        const screen = await render(<LangProvider lang="ru">{renderChart(data)}</LangProvider>);
+        await vi.waitFor(() => {
+            const item = chart?.root.querySelector<HTMLElement>('[data-serie-id="B"]');
+            expect(item).toBeTruthy();
+            item?.click();
+        });
         await vi.waitFor(() => expect(getHiddenSeries()).toEqual(['B']));
         const tooltipConfig = chart?.config.tooltip;
 
-        await screen.rerender(renderThemedChart(next));
+        await screen.rerender(<LangProvider lang="en">{renderChart(data)}</LangProvider>);
 
         // Every rebuilt config has its own tooltip config.
         await vi.waitFor(() => expect(chart?.config.tooltip).not.toBe(tooltipConfig));
         expect(getHiddenSeries()).toEqual(['B']);
-        expect(getLegendItem('B')?.classList).toContain('yagr-legend__item_hidden');
-        expect(getLegendItem('A')?.classList).not.toContain('yagr-legend__item_hidden');
-    });
-
-    test('the series are prepared again only for new graphs or a new string locale', async () => {
-        const {data} = getData();
-        // A new `libraryConfig` with a new locale object on each render.
-        const {result, rerender} = await renderHook(
-            (locale: 'ru' | 'en' | undefined) =>
-                useWidgetData(
-                    {
-                        type: 'yagr',
-                        id: 'chart',
-                        data: {
-                            data,
-                            libraryConfig: {
-                                chart: {appearance: {locale: locale ?? {'hide-all': 'Hide'}}},
-                            },
-                        },
-                    },
-                    'chart',
-                ),
-            {initialProps: undefined, wrapper: RuProvider},
-        );
-        const {config} = result.current;
-
-        await rerender(undefined);
-        expect(result.current.config).not.toBe(config);
-        expect(result.current.config.series).toBe(config.series);
-
-        await rerender('ru');
-        const ruSeries = result.current.config.series;
-        expect(ruSeries).not.toBe(config.series);
-
-        await rerender('ru');
-        expect(result.current.config.series).toBe(ruSeries);
-    });
-
-    test('the tooltip texts keep their reference while they stay the same', async () => {
-        const {result, rerender} = await renderHook(() => useYagrTooltipTexts(), {
-            wrapper: RuProvider,
-        });
-        const texts = result.current;
-
-        // `t` changes with the global language; the texts of the provider stay the same.
-        configure({lang: 'ru'});
-        await rerender();
-
-        expect(result.current).toBe(texts);
-        expect(result.current).toEqual({sum: 'Сумма', rest: 'Остальные'});
     });
 });

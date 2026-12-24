@@ -1,9 +1,13 @@
 /* eslint complexity: 0 */
 
-import type {YagrTooltipTexts} from '../../i18n/texts';
-
 import {escapeHTML} from './helpers/escapeHTML';
-import type {RowRenderingConfig, TooltipData, TooltipExtraData, TooltipLine} from './types';
+import type {
+    RowRenderingConfig,
+    TooltipData,
+    TooltipExtraData,
+    TooltipLine,
+    TooltipTexts,
+} from './types';
 
 import './tooltip.scss';
 
@@ -198,7 +202,7 @@ const renderRow = (
 export const formatTooltip = (
     data: TooltipData,
     tooltip: TooltipExtraData,
-    texts: YagrTooltipTexts,
+    texts: TooltipTexts,
 ) => {
     const {splitTooltip, activeRowAlwaysFirstInTooltip} = data;
     const selectedLineIndex = data.lines.findIndex(({selectedSeries}) => selectedSeries);

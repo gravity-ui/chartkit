@@ -67,8 +67,6 @@ function drawLabels(yagr: Yagr, u: Yagr['uplot']) {
             }
 
             const padding = (series.dataLabels.padding ?? 5) * pixelRatio;
-            // Without its own `lang`, the format gets the locale the app has set from
-            // `prepareSeries`; the locale of the chart follows its language, numbers do not.
             const format = series.dataLabels.format && {
                 ...series.dataLabels.format,
                 lang: series.dataLabels.format.lang ?? settings.get('lang'),

@@ -1,13 +1,14 @@
 import React from 'react';
 
-import {useThemeValue} from '@gravity-ui/uikit';
+import {useLang, useThemeValue} from '@gravity-ui/uikit';
 import type {YagrChartProps} from '@gravity-ui/yagr/react';
 
-import {useYagrLocale} from '../i18n/locale';
-import {useYagrTooltipTexts} from '../i18n/texts';
-import type {MinimalValidConfig, YagrTheme, YagrWidgetProps} from '../types';
+import {i18n} from '../i18n';
+import type {MinimalValidConfig, SupportedLocales, YagrTheme, YagrWidgetProps} from '../types';
 
 import {prepareSeries, shapeYagrConfig} from './utils';
+
+const isYagrLocale = (lang: string): lang is SupportedLocales => lang === 'en' || lang === 'ru';
 
 export const useWidgetData = (
     props: YagrWidgetProps,
@@ -15,14 +16,14 @@ export const useWidgetData = (
 ): {config: MinimalValidConfig; debug: YagrChartProps['debug']} => {
     const {data, sources, libraryConfig} = props.data;
     const theme = useThemeValue() as YagrTheme;
-    // The language of the chart's React context: the texts keep their reference while they stay the
-    // same, so the config is rebuilt only when the language changes.
-    const tooltipTexts = useYagrTooltipTexts();
-    const locale = useYagrLocale();
-    // Yagr keeps the hidden state of the series on these objects, so they are prepared apart from the
-    // config. Only a string locale matters for numbers: a locale object may be new on each render.
+    const {t} = i18n.useTranslation();
+    const {lang, fallbackLang} = useLang();
+    // Yagr throws on any other locale string.
+    const locale = [lang, fallbackLang].find(isYagrLocale) ?? 'en';
+    // Only a string locale sets the language of numbers; a locale object may be new on each render.
     const appLocale = libraryConfig.chart?.appearance?.locale;
     const numberLang = typeof appLocale === 'string' ? appLocale : undefined;
+    // Yagr keeps the hidden state on the series, so a config rebuild must not prepare them again.
     const series = React.useMemo(
         () => prepareSeries(data.graphs, numberLang),
         [data.graphs, numberLang],
@@ -34,11 +35,11 @@ export const useWidgetData = (
                 series,
                 libraryConfig,
                 theme,
-                tooltipTexts,
+                tooltipTexts: {sum: t('label_tooltip-sum'), rest: t('label_tooltip-rest')},
                 locale,
                 customTooltip: Boolean(props.tooltip),
             }),
-        [data, series, libraryConfig, theme, tooltipTexts, locale, props.tooltip],
+        [data, series, libraryConfig, theme, t, locale, props.tooltip],
     );
     const debug: YagrChartProps['debug'] = React.useMemo(() => {
         const filename = sources

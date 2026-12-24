@@ -2,7 +2,6 @@ import {dateTime} from '@gravity-ui/date-utils';
 import {defaults} from '@gravity-ui/yagr';
 
 import {merge} from '../../../utils/merge';
-import type {YagrTooltipTexts} from '../i18n/texts';
 import {YagrDataLabelsPlugin} from '../plugins/YagrDataLabelsPlugin';
 import type {
     MinimalValidConfig,
@@ -16,6 +15,7 @@ import type {
 } from '../types';
 
 import {getRenderTooltip} from './tooltip';
+import type {TooltipTexts} from './tooltip/types';
 
 const GRAPH_ID_PREFIX = 'chartkit-yagr-series';
 
@@ -24,16 +24,10 @@ const TOOLTIP_LIST_CLASS_NAME = '_tooltip-list';
 
 type ShapeYagrConfigArgs = {
     data: YagrWidgetData['data'];
-    /** Series from `prepareSeries`, passed to the config as they are. */
     series: YagrConfig['series'];
     libraryConfig: YagrWidgetData['libraryConfig'];
     theme: YagrTheme;
-    /** Texts of the chartkit tooltip in the language of the chart. */
-    tooltipTexts: YagrTooltipTexts;
-    /**
-     * Locale of the texts of Yagr itself for the language of the chart. A locale set in
-     * `libraryConfig.chart.appearance.locale` wins.
-     */
+    tooltipTexts: TooltipTexts;
     locale: SupportedLocales;
     customTooltip?: boolean;
 };
@@ -176,33 +170,7 @@ function getGraphId(index: number) {
     return `${GRAPH_ID_PREFIX}-${index}`;
 }
 
-/**
- * Gives the number format of the data labels `lang` when it has none. Without `lang` the labels
- * plugin takes the language of the settings.
- */
-function getDataLabels(
-    dataLabels: YagrGraph['dataLabels'],
-    lang?: string,
-): YagrGraph['dataLabels'] {
-    if (!dataLabels) {
-        return dataLabels;
-    }
-
-    const {format} = dataLabels;
-
-    return format && lang !== undefined && format.lang === undefined
-        ? {...dataLabels, format: {...format, lang}}
-        : {...dataLabels};
-}
-
-/**
- * Copies the graphs of the app into the series of the config. Yagr keeps the state of a series, such
- * as hidden through the legend, on these objects: prepare them again only when the arguments change.
- *
- * `appLocale` is the locale the app has set in `libraryConfig.chart.appearance.locale`, when it is a
- * string: the language of numbers in data labels without `format.lang`. It is not the locale of the
- * chart language, which numbers do not follow.
- */
+/** `appLocale` is the string locale set by the app: the default language of numbers in data labels. */
 export function prepareSeries(graphs: YagrGraph[], appLocale?: string) {
     const knownIds = new Set<string>();
     const usedIds = new Set<string>();
@@ -219,6 +187,7 @@ export function prepareSeries(graphs: YagrGraph[], appLocale?: string) {
     }
 
     return graphs.map((graph, index) => {
+        const {dataLabels} = graph;
         let id = graph.id || graph.name;
         if (!id || (!graph.id && usedIds.has(id))) {
             id = getGraphId(index);
@@ -236,7 +205,13 @@ export function prepareSeries(graphs: YagrGraph[], appLocale?: string) {
             data: graph._data?.length
                 ? graph._data.map((point) => point.value)
                 : (graph.data ?? []).slice(),
-            dataLabels: getDataLabels(graph.dataLabels, appLocale),
+            dataLabels: dataLabels && {
+                ...dataLabels,
+                format: dataLabels.format && {
+                    ...dataLabels.format,
+                    lang: dataLabels.format.lang ?? appLocale,
+                },
+            },
         };
     });
 }
@@ -264,8 +239,7 @@ export const shapeYagrConfig = (args: ShapeYagrConfigArgs): MinimalValidConfig =
     config.chart = chart;
 
     if (config.tooltip?.show) {
-        // A copy: the next config would take a renderer left in the tooltip config of the app for
-        // the app's own one and keep its texts and data.
+        // A copy: a renderer left in the app's object would be reused with its old texts and data.
         config.tooltip = {...config.tooltip};
         config.tooltip.render = config.tooltip.render || getRenderTooltip(data, tooltipTexts);
 

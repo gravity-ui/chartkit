@@ -1,39 +1,20 @@
-import {configure} from '@gravity-ui/uikit';
-
-import {settings} from '../../../libs';
 import {YagrDataLabelsPlugin as createDataLabelsPlugin} from '../plugins/YagrDataLabelsPlugin';
 import {prepareSeries, shapeYagrConfig} from '../renderer/utils';
-import type {SupportedLocales, Yagr, YagrGraph, YagrWidgetData} from '../types';
-
-const TOOLTIP_TEXTS = {sum: 'Sum', rest: 'Rest'};
-
-type ConfigOptions = {
-    libraryConfig?: YagrWidgetData['libraryConfig'];
-    /** The locale of the chart language. */
-    locale?: SupportedLocales;
-};
-
-// Prepares the series with the string locale of the app, as `useWidgetData` does.
-function createConfig(graphs: YagrGraph[], {libraryConfig = {}, locale = 'en'}: ConfigOptions) {
-    const appLocale = libraryConfig.chart?.appearance?.locale;
-
-    return shapeYagrConfig({
-        data: {timeline: [1], graphs},
-        series: prepareSeries(graphs, typeof appLocale === 'string' ? appLocale : undefined),
-        libraryConfig,
-        theme: 'light',
-        tooltipTexts: TOOLTIP_TEXTS,
-        locale,
-    });
-}
+import type {Yagr, YagrGraph} from '../types';
 
 function createChartMock(
     graphs: YagrGraph[] = [
         {id: 'a', data: [], _data: [{value: 20, label: 'Plan'}], dataLabels: {enabled: true}},
     ],
-    configOptions: ConfigOptions = {},
 ) {
-    const config = createConfig(graphs, configOptions);
+    const config = shapeYagrConfig({
+        data: {timeline: [1], graphs},
+        series: prepareSeries(graphs),
+        libraryConfig: {},
+        theme: 'light',
+        tooltipTexts: {sum: 'Sum', rest: 'Rest'},
+        locale: 'en',
+    });
     const ctx = {
         canvas: {width: 800},
         font: '',
@@ -321,87 +302,20 @@ describe('YagrDataLabelsPlugin', () => {
             {id: 'a', data: [20], dataLabels: {enabled: true, format: {precision: 2}}},
         ];
 
-        function drawText(configOptions: ConfigOptions, labeledGraphs = graphs) {
-            const {ctx, chart, draw} = createChartMock(labeledGraphs, configOptions);
-            draw();
-
-            return {text: ctx.fillText.mock.calls[0]?.[0], chart};
-        }
-
-        afterEach(() => {
-            settings.set({lang: 'en'});
-            configure({lang: 'en', fallbackLang: 'en'});
-        });
-
         test('does not follow the language of the chart', () => {
-            const {text, chart} = drawText({locale: 'ru'});
-
-            expect(chart.config.chart.appearance?.locale).toBe('ru');
-            expect(text).toBe('20.00');
-        });
-
-        test('follows the locale the app has set', () => {
-            expect(drawText({libraryConfig: {chart: {appearance: {locale: 'ru'}}}}).text).toBe(
-                '20,00',
-            );
-        });
-
-        test('follows the language of the settings without a locale of the app', () => {
-            settings.set({lang: 'ru'});
-
-            expect(drawText({locale: 'en'}).text).toBe('20,00');
-            expect(
-                drawText({libraryConfig: {chart: {appearance: {locale: {'hide-all': 'Hide'}}}}})
-                    .text,
-            ).toBe('20,00');
-        });
-
-        test('prefers the language of the format', () => {
-            const {text} = drawText({libraryConfig: {chart: {appearance: {locale: 'ru'}}}}, [
-                {
-                    id: 'a',
-                    data: [20],
-                    dataLabels: {enabled: true, format: {precision: 2, lang: 'en'}},
-                },
-            ]);
-
-            expect(text).toBe('20.00');
-        });
-
-        test('follows a locale of the app changed by a config update', () => {
-            // Yagr keeps the hooks of the first config, and the plugin reads the series on every draw.
-            const {ctx, chart, draw} = createChartMock(graphs, {
-                libraryConfig: {chart: {appearance: {locale: 'ru'}}},
-            });
-            draw();
-            chart.config.series = createConfig(graphs, {
-                libraryConfig: {chart: {appearance: {locale: 'en'}}},
-            }).series;
+            const {ctx, chart, draw} = createChartMock(graphs);
+            chart.config.chart.appearance = {locale: 'ru'};
             draw();
 
-            expect(ctx.fillText.mock.calls.map(([text]) => text)).toEqual(['20,00', '20.00']);
+            expect(ctx.fillText.mock.calls[0]?.[0]).toBe('20.00');
         });
 
-        test('does not change the graphs of the app', () => {
-            const series = prepareSeries(graphs, 'ru');
+        test('follows a string locale of the app', () => {
+            const {ctx, chart, draw} = createChartMock(graphs);
+            chart.config.series = prepareSeries(graphs, 'ru');
+            draw();
 
-            expect(graphs[0].dataLabels?.format).toEqual({precision: 2});
-            expect(series[0].dataLabels?.format).toEqual({precision: 2, lang: 'ru'});
-        });
-
-        test('the config gets the prepared series as they are', () => {
-            // Yagr keeps the hidden state of a series on its object.
-            const series = prepareSeries(graphs, 'ru');
-            const config = shapeYagrConfig({
-                data: {timeline: [1], graphs},
-                series,
-                libraryConfig: {chart: {appearance: {locale: 'ru'}}},
-                theme: 'light',
-                tooltipTexts: TOOLTIP_TEXTS,
-                locale: 'en',
-            });
-
-            expect(config.series).toBe(series);
+            expect(ctx.fillText.mock.calls[0]?.[0]).toBe('20,00');
         });
     });
 

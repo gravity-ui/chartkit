@@ -40,6 +40,11 @@ export type TooltipExtraData = {
     lastVisibleRowIndex: number;
 };
 
+export type TooltipTexts = {
+    sum: string;
+    rest: string;
+};
+
 export type TooltipLine = {
     /** Color displayed in a separate cell */
     seriesColor: string;
