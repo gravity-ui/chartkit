@@ -6,7 +6,6 @@ import Highcharts, {Chart, ChartCallbackFunction, Options} from 'highcharts';
 import {settings} from '../../../../libs';
 import type {ChartKitProps} from '../../../../types';
 import {getChartPerformanceDuration, getRandomCKId, markChartPerformance} from '../../../../utils';
-import type {HighchartsTexts} from '../../i18n/texts';
 import type {HighchartsWidgetData, StringParams} from '../../types';
 import {getGraph} from '../helpers/graph';
 import {initHighchartsLangOptions} from '../helpers/highcharts/highcharts';
@@ -18,16 +17,10 @@ import './HighchartsComponent.scss';
 
 const HighcharsReactWithSplitPane = withSplitPane(HighchartsReact);
 
-type Props = ChartKitProps<'highcharts'> & {
-    /** Texts in the language of the chart, from `useHighchartsTexts`. */
-    texts: HighchartsTexts;
-    /** Message of the no-data error in the language of the chart. */
-    noDataMessage: string;
-};
+type Props = ChartKitProps<'highcharts'>;
 
 type State = {
     prevData: HighchartsWidgetData | null;
-    prevTexts: HighchartsTexts | null;
     options: (Options & {useHighStock: boolean}) | null;
     callback: ChartCallbackFunction | null;
     isError: boolean;
@@ -39,15 +32,13 @@ export class HighchartsComponent extends React.PureComponent<Props, State> {
     };
 
     static getDerivedStateFromProps(nextProps: Props, prevState: State) {
-        // Every render creates the chart anew, so the chart rendered last sets the global texts of
-        // Highcharts for every chart on the page.
-        initHighchartsLangOptions(nextProps.texts.lang);
+        // Applies the current global language: it may have changed since the last render.
+        initHighchartsLangOptions();
 
         const isCurrentTooltipSplitted = get(prevState, 'options.tooltip.splitTooltip');
         const tooltipTypeWasChanged = isCurrentTooltipSplitted !== nextProps.splitTooltip;
-        const textsWereChanged = nextProps.texts !== prevState.prevTexts;
 
-        if (nextProps.data === prevState.prevData && !tooltipTypeWasChanged && !textsWereChanged) {
+        if (nextProps.data === prevState.prevData && !tooltipTypeWasChanged) {
             return null;
         }
 
@@ -76,13 +67,10 @@ export class HighchartsComponent extends React.PureComponent<Props, State> {
                 data,
                 comments,
                 isMobile,
-                tooltipTexts: nextProps.texts.tooltip,
-                noDataMessage: nextProps.noDataMessage,
             });
 
             return {
                 prevData: nextProps.data,
-                prevTexts: nextProps.texts,
                 options,
                 callback,
                 isError: false,
@@ -104,7 +92,6 @@ export class HighchartsComponent extends React.PureComponent<Props, State> {
 
     state: State = {
         prevData: null,
-        prevTexts: null,
         options: null,
         callback: null,
         isError: false,

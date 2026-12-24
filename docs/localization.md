@@ -37,6 +37,8 @@ configure({lang: 'ru'}); // any language
 
 A language set on a provider takes precedence over the global one.
 
+The texts of `highcharts` charts, including the "No data" message, follow only the global language (`settings.set({lang})` or `configure()`), not a provider.
+
 ### Fallback language
 
 A text that is missing in the chosen language is taken from the fallback language, `'en'` by default. Set `fallbackLang` in the same place as `lang`: a top-level provider with `lang` or `fallbackLang` ignores the values set with `configure()` and uses `'en'` for the one it does not set. A nested provider inherits them from its parent.

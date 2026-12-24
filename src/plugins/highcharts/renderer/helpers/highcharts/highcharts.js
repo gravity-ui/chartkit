@@ -3,6 +3,7 @@
 import get from 'es-toolkit/compat/get';
 import Highcharts from 'highcharts';
 
+import {i18n} from '../../../i18n';
 import {
     getTooltipPositioner,
     handleScroll,
@@ -133,21 +134,55 @@ Highcharts.setOptions({
     },
 });
 
-// The serialized `lang` options applied last: Highcharts keeps them in its global options.
-let appliedLangOptions;
+function initHighchartsLangOptions() {
+    Highcharts.setOptions({
+        lang: {
+            resetZoom: '⟲',
+            resetZoomTitle: i18n('label_reset-zoom'),
+            months: [
+                i18n('label_january'),
+                i18n('label_february'),
+                i18n('label_march'),
+                i18n('label_april'),
+                i18n('label_may'),
+                i18n('label_june'),
+                i18n('label_july'),
+                i18n('label_august'),
+                i18n('label_september'),
+                i18n('label_october'),
+                i18n('label_november'),
+                i18n('label_december'),
+            ],
+            shortMonths: [
+                i18n('label_january-short'),
+                i18n('label_february-short'),
+                i18n('label_march-short'),
+                i18n('label_april-short'),
+                i18n('label_may-short'),
+                i18n('label_june-short'),
+                i18n('label_july-short'),
+                i18n('label_august-short'),
+                i18n('label_september-short'),
+                i18n('label_october-short'),
+                i18n('label_november-short'),
+                i18n('label_december-short'),
+            ],
+            weekdays: [
+                i18n('label_sunday'),
+                i18n('label_monday'),
+                i18n('label_tuesday'),
+                i18n('label_wednesday'),
+                i18n('label_thursday'),
+                i18n('label_friday'),
+                i18n('label_saturday'),
+            ],
 
-// Sets the texts of Highcharts, given by `getHighchartsTexts`, unless they are applied already.
-// Highcharts 8 has them only globally, so the chart rendered last sets them for every chart on the
-// page.
-function initHighchartsLangOptions(lang) {
-    const serialized = JSON.stringify(lang);
+            decimalPoint: i18n('label_decimal-point'),
+            thousandsSep: i18n('label_thousands-separator'),
 
-    if (serialized === appliedLangOptions) {
-        return;
-    }
-
-    appliedLangOptions = serialized;
-    Highcharts.setOptions({lang});
+            numericSymbols: ['K', 'M', 'B', 'T', 'P', 'E'],
+        },
+    });
 }
 
 // Backport of the Highcharts 9 fix (we are pinned to v8): when any ancestor scrolls, refresh

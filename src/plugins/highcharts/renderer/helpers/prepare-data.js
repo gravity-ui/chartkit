@@ -1,6 +1,7 @@
 import {dateTime} from '@gravity-ui/date-utils';
 import arrayMin from 'es-toolkit/compat/min';
 
+import {i18n} from '../../../../i18n/errors';
 import {CHARTKIT_ERROR_CODE, ChartKitError} from '../../../../libs';
 
 import {DEFAULT_LINES_LIMIT} from './constants';
@@ -97,9 +98,8 @@ function removeHolidays(data, options, holidays) {
     });
 }
 
-// `noDataMessage` is the message of the no-data error in the language of the chart.
 // eslint-disable-next-line complexity
-export function prepareData(data, options, holidays, noDataMessage) {
+export function prepareData(data, options, holidays) {
     const limit = options.linesLimit || DEFAULT_LINES_LIMIT;
 
     if (
@@ -111,7 +111,10 @@ export function prepareData(data, options, holidays, noDataMessage) {
             )) ||
         (Array.isArray(data) && !data.length)
     ) {
-        throw new ChartKitError({code: CHARTKIT_ERROR_CODE.NO_DATA, message: noDataMessage});
+        throw new ChartKitError({
+            code: CHARTKIT_ERROR_CODE.NO_DATA,
+            message: i18n('label_no-data'),
+        });
     }
 
     if (data.graphs) {

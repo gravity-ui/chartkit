@@ -14,7 +14,8 @@ interface Settings {
      *
      * Setting it also calls `configure({lang})` of `@gravity-ui/uikit`: the global language of uikit
      * components and of the chart texts. A language set on `Provider` or `LangProvider` takes
-     * precedence for the texts, but does not change the language of numbers.
+     * precedence for the texts (except those of `highcharts` charts), but does not change the
+     * language of numbers.
      */
     lang: ChartKitLang;
     extra?: {

@@ -29,7 +29,7 @@ import formatTooltip, {
 } from '../tooltip';
 
 import {handleLegendItemClick} from './handleLegendItemClick';
-import getDefaultOptions from './options';
+import defaultOptions from './options';
 import {
     addShowInNavigatorToSeries,
     buildNavigatorFallback,
@@ -494,9 +494,7 @@ function getSeriesTypeFromTooltipContext() {
     return '';
 }
 
-// Renders the chartkit tooltip. `defaultOptions` are the default options of the chart, built with
-// the same `tooltipTexts`: a series format that differs from them is rendered as a custom row.
-function getTooltip(tooltip, options, comments, holidays, defaultOptions, tooltipTexts) {
+function getTooltip(tooltip, options, comments, holidays) {
     const serieType =
         getSeriesTypeFromTooltipContext.call(this) || tooltip.chart.options.chart.type;
     const chart = tooltip.chart;
@@ -582,7 +580,7 @@ function getTooltip(tooltip, options, comments, holidays, defaultOptions, toolti
 
         json.withPercent = (json.lines || []).some((line) => 'percentValue' in line);
 
-        return formatTooltip(json, tooltip, tooltipTexts);
+        return formatTooltip(json, tooltip);
     }
 
     let points = [];
@@ -924,7 +922,7 @@ function getTooltip(tooltip, options, comments, holidays, defaultOptions, toolti
         json.splitTooltip = options.splitTooltip;
         json.activeRowAlwaysFirstInTooltip = options.activeRowAlwaysFirstInTooltip;
 
-        return formatTooltip(json, tooltip, tooltipTexts);
+        return formatTooltip(json, tooltip);
     } else {
         return false;
     }
@@ -1532,9 +1530,7 @@ function formatDonutTotals(totals, formatSettings) {
     return `${parsedTotals}`;
 }
 
-// Builds the Highcharts options of a chart. `tooltipTexts` are the tooltip texts of the chart's
-// language, from `getHighchartsTexts`.
-export function prepareConfig(data, options, tooltipTexts, isMobile, holidays) {
+export function prepareConfig(data, options, isMobile, holidays) {
     const series = data.graphs || data;
     const totals = formatDonutTotals(data?.totals, series[0].tooltip);
     const hasScatterSeries = series && series.some((item) => item.type === 'scatter');
@@ -1542,7 +1538,6 @@ export function prepareConfig(data, options, tooltipTexts, isMobile, holidays) {
     const chartType = get(options, 'highcharts.chart.type') || 'line';
     const {entryId} = options;
     const testClassName = `data-qa-chartkit-tooltip-entry-${entryId}`;
-    const defaultOptions = getDefaultOptions(tooltipTexts);
     const params = merge(getParamsByCustomType(options.type, options), defaultOptions, {
         _config: options,
         chart: {
@@ -1866,15 +1861,7 @@ export function prepareConfig(data, options, tooltipTexts, isMobile, holidays) {
             }
 
             const chartComments = tooltip.chart.userOptions._getComments();
-            const tooltipRender = getTooltip.call(
-                this,
-                tooltip,
-                options,
-                chartComments,
-                holidays,
-                defaultOptions,
-                tooltipTexts,
-            );
+            const tooltipRender = getTooltip.call(this, tooltip, options, chartComments, holidays);
 
             if (tooltip.splitTooltip) {
                 throttledAppendTooltip(tooltip.getTooltipContainer(), tooltipRender);

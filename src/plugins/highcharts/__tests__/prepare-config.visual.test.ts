@@ -13,8 +13,6 @@ import {prepareConfig} from '../renderer/helpers/config/config';
 
 settings.set({lang: 'en'});
 
-const TOOLTIP_TEXTS = {sum: 'Sum', rest: 'Rest', size: 'Size'};
-
 type PreparedConfig = {
     plotOptions: Record<
         string,
@@ -27,7 +25,7 @@ type PreparedConfig = {
 };
 
 function build(highcharts: Record<string, unknown>) {
-    return prepareConfig(lineMock.data, {highcharts}, TOOLTIP_TEXTS) as unknown as PreparedConfig;
+    return prepareConfig(lineMock.data, {highcharts}) as unknown as PreparedConfig;
 }
 
 describe('highcharts prepareConfig merges user options as lodash did', () => {
