@@ -4,7 +4,7 @@ import {expectTypeOf} from 'vitest';
 import {getUplotTimezoneAligner, prepareSeries, shapeYagrConfig} from '../renderer/utils';
 import type {MinimalValidConfig, YagrGraph, YagrWidgetData} from '../types';
 
-import {getEnglishTooltipTexts} from './helpers';
+const TOOLTIP_TEXTS = {sum: 'Sum', rest: 'Rest'};
 
 const DATA: YagrWidgetData['data'] = {
     timeline: [1],
@@ -47,7 +47,7 @@ describe('plugins/yagr/utils', () => {
                 series: prepareSeries(DATA.graphs),
                 libraryConfig: {chart},
                 theme: 'dark',
-                tooltipTexts: getEnglishTooltipTexts(),
+                tooltipTexts: TOOLTIP_TEXTS,
                 locale: 'en',
             });
             expect(config.chart).toEqual(expected);
@@ -66,7 +66,7 @@ describe('plugins/yagr/utils', () => {
                     series: prepareSeries(DATA.graphs),
                     libraryConfig: {chart},
                     theme: 'dark',
-                    tooltipTexts: getEnglishTooltipTexts(),
+                    tooltipTexts: TOOLTIP_TEXTS,
                     locale,
                 });
 
@@ -78,7 +78,7 @@ describe('plugins/yagr/utils', () => {
     describe('shapeYagrConfig > check tooltip property', () => {
         function shapeConfig(
             libraryConfig: YagrWidgetData['libraryConfig'],
-            tooltipTexts = getEnglishTooltipTexts(),
+            tooltipTexts = TOOLTIP_TEXTS,
         ) {
             return shapeYagrConfig({
                 data: DATA,
@@ -208,7 +208,7 @@ describe('plugins/yagr/utils', () => {
                 series: prepareSeries(DATA.graphs),
                 libraryConfig,
                 theme: 'light',
-                tooltipTexts: getEnglishTooltipTexts(),
+                tooltipTexts: TOOLTIP_TEXTS,
                 locale: 'en',
             });
 

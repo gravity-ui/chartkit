@@ -14,7 +14,7 @@ export type YagrTooltipTexts = {
 };
 
 /** Builds the texts of the tooltip with `t`: the hook's `t`, called during render. */
-export function getYagrTooltipTexts(t: (key: YagrKey) => string): YagrTooltipTexts {
+function getYagrTooltipTexts(t: (key: YagrKey) => string): YagrTooltipTexts {
     return {
         sum: t('label_tooltip-sum'),
         rest: t('label_tooltip-rest'),

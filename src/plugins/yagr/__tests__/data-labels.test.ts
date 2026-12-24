@@ -5,7 +5,7 @@ import {YagrDataLabelsPlugin as createDataLabelsPlugin} from '../plugins/YagrDat
 import {prepareSeries, shapeYagrConfig} from '../renderer/utils';
 import type {SupportedLocales, Yagr, YagrGraph, YagrWidgetData} from '../types';
 
-import {getEnglishTooltipTexts} from './helpers';
+const TOOLTIP_TEXTS = {sum: 'Sum', rest: 'Rest'};
 
 type ConfigOptions = {
     libraryConfig?: YagrWidgetData['libraryConfig'];
@@ -22,7 +22,7 @@ function createConfig(graphs: YagrGraph[], {libraryConfig = {}, locale = 'en'}: 
         series: prepareSeries(graphs, typeof appLocale === 'string' ? appLocale : undefined),
         libraryConfig,
         theme: 'light',
-        tooltipTexts: getEnglishTooltipTexts(),
+        tooltipTexts: TOOLTIP_TEXTS,
         locale,
     });
 }
@@ -397,7 +397,7 @@ describe('YagrDataLabelsPlugin', () => {
                 series,
                 libraryConfig: {chart: {appearance: {locale: 'ru'}}},
                 theme: 'light',
-                tooltipTexts: getEnglishTooltipTexts(),
+                tooltipTexts: TOOLTIP_TEXTS,
                 locale: 'en',
             });
 

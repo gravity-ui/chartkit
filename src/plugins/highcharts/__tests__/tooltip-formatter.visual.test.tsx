@@ -18,9 +18,9 @@ import {HighchartsPlugin} from '../index';
 import {data as lineMock} from '../mocks/line';
 import {prepareConfig} from '../renderer/helpers/config/config';
 
-import {getEnglishTexts} from './utils';
-
 settings.set({lang: 'en'});
+
+const TOOLTIP_TEXTS = {sum: 'Sum', rest: 'Rest', size: 'Size'};
 
 const CUSTOM_TOOLTIP = 'CUSTOM-TOOLTIP-OVERRIDE';
 
@@ -41,19 +41,17 @@ describe('highcharts custom tooltip formatter override', () => {
             tooltip: {formatter: () => CUSTOM_TOOLTIP},
         };
 
-        const tooltipTexts = getEnglishTexts().tooltip;
-
         const first = prepareConfig(
             lineMock.data,
             {highcharts: libraryConfig},
-            tooltipTexts,
+            TOOLTIP_TEXTS,
         ) as ReturnType<typeof prepareConfig> & {
             tooltip: {formatter: (tooltip: unknown) => string};
         };
         const second = prepareConfig(
             lineMock.data,
             {highcharts: libraryConfig},
-            tooltipTexts,
+            TOOLTIP_TEXTS,
         ) as typeof first;
 
         expect(callTooltipFormatter(first)).toContain(CUSTOM_TOOLTIP);

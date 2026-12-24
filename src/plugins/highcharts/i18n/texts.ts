@@ -74,7 +74,7 @@ export type HighchartsTexts = {
 };
 
 /** Builds the texts of a Highcharts chart with `t`: the hook's `t`, called during render. */
-export function getHighchartsTexts(t: (key: HighchartsKey) => string): HighchartsTexts {
+function getHighchartsTexts(t: (key: HighchartsKey) => string): HighchartsTexts {
     return {
         lang: {
             resetZoom: '⟲',
